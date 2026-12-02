@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
 import {
   CalculatorLayout,
@@ -9,6 +10,7 @@ import {
 import { InputField } from "@/components/InputField";
 import { AnimatedStatCard } from "@/components/Motion";
 import { ResultCard } from "@/components/ResultCard";
+import { SelectField } from "@/components/SelectField";
 import { useCalculatorResultTracking } from "@/lib/analytics";
 import {
   calculateIncomeMultiple,
@@ -22,20 +24,37 @@ import {
   safeNumber,
 } from "@/lib/calculations";
 import { defaultCountryCode, getCountryConfig } from "@/lib/countries";
-import { estimateUsTakeHomeMonthly } from "@/lib/incomeRent";
+import { getStateRentPageByCode } from "@/lib/hudStateMetros";
+import { HUD_FMR_FISCAL_YEAR, hudStateRents } from "@/lib/hudStateRents";
+import { estimateStateTakeHomeBreakdown } from "@/lib/usStateTaxes";
 import { useEffect, useState } from "react";
+
+const stateOptions = [
+  { value: "", label: "All US (federal tax + FICA only)" },
+  ...hudStateRents.map((s) => ({
+    value: s.code,
+    label: `${s.name} (${s.code})`,
+  })),
+];
 
 function Stat({ label, value }: { label: string; value: string }) {
   return <AnimatedStatCard label={label} value={value} />;
 }
 
-export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: string }) {
+export function RentReferencingCalculator({
+  initialRent = "",
+  initialState = "",
+}: {
+  initialRent?: string;
+  initialState?: string;
+}) {
   const defaultRent = initialRent || "1800";
   const defaultIncome = initialRent
     ? String(Math.round(safeNumber(initialRent) * 36))
     : "68000";
 
   const [rentAmount, setRentAmount] = useState(defaultRent);
+  const [selectedState, setSelectedState] = useState(initialState.toUpperCase());
   const [incomes, setIncomes] = useState<string[]>([defaultIncome]);
   const [debtPayments, setDebtPayments] = useState("");
   const [hasSupportPerson, setHasSupportPerson] = useState<"no" | "yes">("no");
@@ -45,6 +64,7 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
     const params = new URLSearchParams(window.location.search);
     const queryRent = params.get("rent");
     const queryIncome = params.get("income");
+    const queryState = params.get("state")?.toUpperCase();
     let cancelled = false;
 
     window.setTimeout(() => {
@@ -54,6 +74,9 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
       }
       if (queryIncome && safeNumber(queryIncome) >= 0) {
         setIncomes([queryIncome]);
+      }
+      if (queryState && hudStateRents.some((s) => s.code === queryState)) {
+        setSelectedState(queryState);
       }
     }, 0);
 
@@ -71,7 +94,12 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
   const supportIncome = hasCoSigner ? safeNumber(supportPersonIncome) : 0;
   const monthlyDebt = safeNumber(debtPayments);
   const grossMonthlyIncome = calculateMonthlyIncomeFromAnnualIncome(combinedIncome);
-  const estTakeHomeMonthly = estimateUsTakeHomeMonthly(combinedIncome);
+
+  const taxBreakdown = estimateStateTakeHomeBreakdown(
+    combinedIncome,
+    selectedState || undefined,
+  );
+  const estTakeHomeMonthly = taxBreakdown.takeHomeMonthly;
   const remainingAfterTax = estTakeHomeMonthly - monthlyRent - monthlyDebt;
   const rentPercentage = calculateRentToIncomePercentage(monthlyRent, combinedIncome);
   const incomeMultiple = calculateIncomeMultiple(monthlyRent, combinedIncome);
@@ -81,6 +109,16 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
     debtPayments,
     hasCoSigner ? supportPersonIncome : "",
   ]);
+
+  const stateHud = selectedState
+    ? hudStateRents.find((s) => s.code === selectedState)
+    : undefined;
+  const isOnOwnStatePage =
+    Boolean(initialState) && selectedState === initialState.toUpperCase();
+  const stateGuide =
+    selectedState && !isOnOwnStatePage
+      ? getStateRentPageByCode(selectedState)
+      : undefined;
 
   let result = getCountryAffordabilityResult(
     country,
@@ -134,6 +172,8 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
     setIncomes((current) => (current.length > 1 ? current.filter((_, i) => i !== index) : current));
   }
 
+  const stateFmrDiff = stateHud ? Math.round(monthlyRent - stateHud.fmr1) : 0;
+
   return (
     <CalculatorLayout
       calculatorName="Rent Affordability Calculator"
@@ -143,8 +183,8 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
         <section className="form-card space-y-5 p-4 sm:p-5">
           <FormSection
             step="Step 1"
-            title="Rent details"
-            description="Add the monthly rent. Debt payments are optional and used for your after-tax leftover estimate."
+            title="Rent &amp; location"
+            description="Add the monthly rent and optionally pick your state for 2026 state income tax and HUD Fair Market Rent context."
           >
             <InputField
               id="rent-amount"
@@ -153,6 +193,14 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
               onChange={setRentAmount}
               prefix={country.currencySymbol}
               required
+            />
+            <SelectField
+              id="rent-state"
+              label="US state (optional)"
+              value={selectedState}
+              onChange={setSelectedState}
+              options={stateOptions}
+              helpText="Adds 2026 state tax + FY 2027 HUD rent benchmark."
             />
             <InputField
               id="debt-payments"
@@ -259,33 +307,95 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
             badgeLabel={result.title}
           >
             {showStats ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Stat label="Income multiple" value={`${incomeMultiple.toFixed(2)}x rent`} />
-                <Stat label="Rent share of gross" value={formatPercentage(rentPercentage)} />
-                <Stat label="Gross monthly income" value={currency(grossMonthlyIncome)} />
-                <Stat label="Required at 3x rent" value={`${currency(required3x)}/yr`} />
-                <Stat
-                  label="Est. left after rent & debt"
-                  value={
-                    remainingAfterTax >= 0
-                      ? `${currency(remainingAfterTax)}/mo`
-                      : `-${currency(Math.abs(remainingAfterTax))}/mo`
-                  }
-                />
-                <Stat
-                  label="Est. take-home (fed. + FICA)"
-                  value={`${currency(estTakeHomeMonthly)}/mo`}
-                />
-                {supportIncome > 0 ? (
-                  <Stat label="Co-signer income" value={`${currency(supportIncome)}/yr`} />
+              <div className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Stat label="Income multiple" value={`${incomeMultiple.toFixed(2)}x rent`} />
+                  <Stat label="Rent share of gross" value={formatPercentage(rentPercentage)} />
+                  <Stat label="Gross monthly income" value={currency(grossMonthlyIncome)} />
+                  <Stat label="Required at 3x rent" value={`${currency(required3x)}/yr`} />
+                  <Stat
+                    label="Est. left after rent & debt"
+                    value={
+                      remainingAfterTax >= 0
+                        ? `${currency(remainingAfterTax)}/mo`
+                        : `-${currency(Math.abs(remainingAfterTax))}/mo`
+                    }
+                  />
+                  <Stat
+                    label={
+                      stateHud
+                        ? `Est. take-home (${stateHud.code} + fed.)`
+                        : "Est. take-home (fed. + FICA)"
+                    }
+                    value={`${currency(estTakeHomeMonthly)}/mo`}
+                  />
+                  {stateHud && taxBreakdown.taxProfile ? (
+                    <Stat
+                      label={`${stateHud.code} state income tax`}
+                      value={
+                        taxBreakdown.taxProfile.type === "none"
+                          ? "$0/mo (no wage tax)"
+                          : `${currency(taxBreakdown.stateTaxMonthly)}/mo (${taxBreakdown.effectiveStateTaxPct.toFixed(1)}%)`
+                      }
+                    />
+                  ) : null}
+                  {supportIncome > 0 ? (
+                    <Stat label="Co-signer income" value={`${currency(supportIncome)}/yr`} />
+                  ) : null}
+                </div>
+
+                {stateHud ? (
+                  <div className="rounded-xl border border-rule bg-paper p-3.5 text-xs leading-5 text-ink-2">
+                    <p className="font-bold text-ink">
+                      {stateHud.name} benchmark ({HUD_FMR_FISCAL_YEAR} HUD Fair Market Rent)
+                    </p>
+                    <p className="mt-1 [font-variant-numeric:tabular-nums]">
+                      Statewide average is <strong>{currency(stateHud.fmr1)}/mo</strong> for a 1-BR
+                      and <strong>{currency(stateHud.fmr2)}/mo</strong> for a 2-BR. Your{" "}
+                      {currency(monthlyRent)} target is{" "}
+                      {stateFmrDiff === 0 ? (
+                        <strong>right at</strong>
+                      ) : stateFmrDiff < 0 ? (
+                        <strong className="text-emerald-700">
+                          {currency(Math.abs(stateFmrDiff))}/mo below
+                        </strong>
+                      ) : (
+                        <strong className="text-amber-800">
+                          {currency(stateFmrDiff)}/mo above
+                        </strong>
+                      )}{" "}
+                      the {stateHud.name} 1-BR average (top metro: {stateHud.highestAreaName} at{" "}
+                      {currency(stateHud.highestArea1Br)}/mo).
+                    </p>
+                    {taxBreakdown.taxProfile?.localTaxNote ? (
+                      <p className="mt-1 text-muted">{taxBreakdown.taxProfile.localTaxNote}</p>
+                    ) : null}
+                    <p className="mt-1.5">
+                      <Link
+                        href={
+                          stateGuide
+                            ? `/${stateGuide.routeSlug}/`
+                            : "/income-needed-to-rent-by-state/"
+                        }
+                        className="font-bold text-accent hover:underline"
+                      >
+                        {stateGuide
+                          ? `See ${stateHud.name} metro rents & income breakdown →`
+                          : "Compare all 50 US states + D.C. →"}
+                      </Link>
+                    </p>
+                  </div>
                 ) : null}
               </div>
             ) : null}
           </ResultCard>
           <HowEstimateWorks>
             Compares gross income against common US 2.5x and 3x landlord checks.
-            Estimated leftover cash subtracts 2026 single-filer federal tax &amp;
-            7.65% FICA (before state tax and utilities).
+            Estimated leftover cash subtracts 2026 single-filer federal tax, 7.65% FICA
+            {stateHud
+              ? `, and estimated ${stateHud.name} state income tax (${taxBreakdown.taxProfile?.headlineRateLabel ?? ""})`
+              : " (pick a state above to also estimate state income tax)"}
+            . Excludes local city taxes, benefits, and utilities.
           </HowEstimateWorks>
         </>
       }

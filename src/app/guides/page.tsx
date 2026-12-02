@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DisclaimerBox } from "@/components/DisclaimerBox";
 import { PublicPageHero, PublicPageShell } from "@/components/PublicPage";
+import { stateRentLandingPages } from "@/lib/hudStateMetros";
 import { incomeRentPages } from "@/lib/incomeRentPages";
 import { rentAmounts } from "@/lib/seoLandingPages";
 import { estimateDisclaimer } from "@/lib/site";
@@ -115,6 +116,26 @@ export default function GuidesPage() {
             </span>
           </Link>
         ))}
+      </section>
+
+      <section>
+        <h2 className="text-2xl font-extrabold text-ink">
+          Income needed to rent by US state &amp; metro
+        </h2>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href="/income-needed-to-rent-by-state" className="chip-link">
+            All 50 US states + D.C.
+          </Link>
+          {stateRentLandingPages.map((statePage) => (
+            <Link
+              key={statePage.routeSlug}
+              href={`/${statePage.routeSlug}`}
+              className="chip-link"
+            >
+              {statePage.name}
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section>

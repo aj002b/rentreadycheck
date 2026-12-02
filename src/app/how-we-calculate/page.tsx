@@ -39,8 +39,9 @@ export default function MethodologyPage() {
             <ul className="list-disc space-y-2 pl-5">
               <li><strong>2026 federal income tax:</strong> calculated progressively after subtracting the 2026 single-filer standard deduction ($16,100) across the <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026" className="text-link">IRS 2026 marginal brackets</a> (10% up to $12,400; 12% to $50,400; 22% to $105,700; 24% to $201,775; 32% to $256,225; 35% to $640,600; 37% above).</li>
               <li><strong>Employee FICA taxes (7.65%):</strong> 6.2% Social Security (up to the $184,500 wage base) plus 1.45% Medicare.</li>
+              <li><strong>2026 state income tax (when a state is selected):</strong> applies each state&apos;s 2026 single-filer standard deduction/exemption and flat or graduated wage-income brackets across all 50 states and Washington, D.C. ($0 for the 9 no-wage-tax states: AK, FL, NH, NV, SD, TN, TX, WA, WY), based on Tax Foundation 2026 state rate schedules.</li>
             </ul>
-            <p>This estimate excludes state and local income taxes, health insurance premiums, 401(k) or HSA contributions, and tax credits. Your actual paycheck will differ — check a recent pay stub when setting a personal rent cap.</p>
+            <p>This estimate excludes local/municipal income taxes (such as NYC, Ohio cities, Maryland counties, and Pennsylvania municipalities), health insurance premiums, 401(k) or HSA contributions, and tax credits. Your actual paycheck will differ — check a recent pay stub when setting a personal rent cap.</p>
           </section>
 
           <section className="space-y-3">

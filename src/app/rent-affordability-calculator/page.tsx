@@ -12,9 +12,9 @@ import { WebApplicationJsonLd } from "@/components/WebApplicationJsonLd";
 import type { FAQItem } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Rent Affordability Calculator: 3x Rent Rule",
+  title: "Rent Affordability Calculator (3x Rule + 50-State After-Tax & HUD Data)",
   description:
-    "Free 3x rent calculator. Compare monthly rent with gross income using the 2.5x and 3x rent checks many US landlords use.",
+    "Free US rent affordability calculator. Check 2.5x and 3x landlord rules, estimate 2026 federal + state take-home pay in all 50 states, and compare against FY 2027 HUD Fair Market Rents.",
 };
 
 const faqs: FAQItem[] = [
@@ -39,9 +39,9 @@ export default function RentReferencingPage() {
       <PublicPageShell>
         <PublicPageHero path="/rent-affordability-calculator" title="Rent Affordability Calculator">
           <p>
-            Estimate whether your income may fit common US apartment
-            affordability examples, including gross monthly income around 2.5x
-            rent or 3x rent. You can also estimate whether a co-signer may help.
+            Compare monthly rent against common US 2.5x and 3x landlord checks, pick your state
+            to see estimated 2026 federal + state take-home pay, and benchmark your rent against
+            official FY 2027 HUD Fair Market Rents.
           </p>
         </PublicPageHero>
 
@@ -99,7 +99,7 @@ export default function RentReferencingPage() {
           </div>
         </section>
 
-        <CalculationSources path="/rent-affordability-calculator" />
+        <CalculationSources housingCosts afterTax hudFmr path="/rent-affordability-calculator" />
         <FAQSection items={faqs} />
         <DisclaimerBox />
         <RelatedTools currentPath="/rent-affordability-calculator" />

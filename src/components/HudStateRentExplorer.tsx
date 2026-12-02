@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import { getStateRentPageByCode } from "@/lib/hudStateMetros";
 import {
   type AffordabilityRule,
   type BedroomCount,
@@ -492,11 +494,22 @@ export function HudStateRentExplorer() {
                 </td>
               </tr>
             ) : (
-              rows.map((row) => (
+              rows.map((row) => {
+                const stateGuide = getStateRentPageByCode(row.state.code);
+                return (
                 <tr key={row.state.code} className="hover:bg-paper/60">
                   <th scope="row" className="px-3 py-3 font-semibold text-ink sm:px-4">
                     <div className="flex items-baseline gap-1.5">
-                      <span>{row.state.name}</span>
+                      {stateGuide ? (
+                        <Link
+                          href={`/${stateGuide.routeSlug}/`}
+                          className="text-accent hover:underline"
+                        >
+                          {row.state.name}
+                        </Link>
+                      ) : (
+                        <span>{row.state.name}</span>
+                      )}
                       <span className="text-xs font-medium text-muted">{row.state.code}</span>
                     </div>
                     <p className="mt-0.5 text-xs font-normal text-muted">
@@ -529,7 +542,8 @@ export function HudStateRentExplorer() {
                     </td>
                   ) : null}
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

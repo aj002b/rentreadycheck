@@ -16,6 +16,7 @@
 - [Downloadable CSV Dataset](https://rentreadycheck.com/data/us-hud-fy2027-rent-affordability-by-state.csv): Machine-readable 51-row table derived from official `huduser.gov` FY 2027 county & metro FMRs.
 - **US National Population-Weighted Averages (FY 2027):** Studio $1,379/mo; 1-Bedroom $1,478/mo ($53,208/yr or $25.58/hr at 3x); 2-Bedroom $1,761/mo ($63,396/yr or $30.48/hr at 3x).
 - **1-Bedroom Range:** Most affordable state: West Virginia ($840/mo; $30,240/yr at 3x). Most expensive: Washington, D.C. ($2,204/mo; $79,344/yr at 3x) and California ($2,151/mo; $77,436/yr at 3x).
+- **Major State & Metro Guides (FY 2027 HUD Metro Tables + 2026 State Income Tax):** `/income-needed-to-rent-in-{california,texas,florida,new-york,pennsylvania,illinois,ohio,georgia,north-carolina,washington,massachusetts,new-jersey,virginia,colorado,arizona}/`
 
 ## Interactive Calculators
 

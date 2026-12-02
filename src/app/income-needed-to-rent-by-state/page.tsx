@@ -9,6 +9,7 @@ import { FAQJsonLd } from "@/components/FAQJsonLd";
 import { FAQSection } from "@/components/FAQSection";
 import { HudStateRentExplorer } from "@/components/HudStateRentExplorer";
 import { RelatedTools } from "@/components/RelatedTools";
+import { stateRentLandingPages } from "@/lib/hudStateMetros";
 import {
   affordableStatesForRentCap,
   HUD_FMR_CSV_PATH,
@@ -165,6 +166,27 @@ export default function IncomeNeededByStatePage() {
             </p>
           </div>
           <HudStateRentExplorer />
+        </section>
+
+        <section aria-labelledby="state-deep-dives-heading" className="space-y-3">
+          <h2 id="state-deep-dives-heading" className="text-2xl font-bold text-ink">
+            Major state &amp; metro rent guides
+          </h2>
+          <p className="max-w-3xl text-sm leading-6 text-muted">
+            Drill into city-by-city HUD metro rents, 2026 state income tax take-home pay, and
+            roommate breakdowns for the 15 largest US rental markets:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {stateRentLandingPages.map((statePage) => (
+              <Link
+                key={statePage.code}
+                href={`/${statePage.routeSlug}/`}
+                className="chip-link"
+              >
+                {statePage.name} ({statePage.metros.length} metros)
+              </Link>
+            ))}
+          </div>
         </section>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">

@@ -173,10 +173,6 @@ button {
   }
 
   .select-control {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: none;
     cursor: pointer;
   }
 
