@@ -9,7 +9,6 @@ import {
 import { InputField } from "@/components/InputField";
 import { AnimatedStatCard } from "@/components/Motion";
 import { ResultCard } from "@/components/ResultCard";
-import { SelectField } from "@/components/SelectField";
 import { useCalculatorResultTracking } from "@/lib/analytics";
 import {
   calculateIncomeMultiple,
@@ -22,10 +21,8 @@ import {
   normalizeRentToMonthly,
   safeNumber,
 } from "@/lib/calculations";
-import {
-  defaultCountryCode,
-  getCountryConfig,
-} from "@/lib/countries";
+import { defaultCountryCode, getCountryConfig } from "@/lib/countries";
+import { estimateUsTakeHomeMonthly } from "@/lib/incomeRent";
 import { useEffect, useState } from "react";
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -33,13 +30,15 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: string }) {
-  const [rentAmount, setRentAmount] = useState(initialRent);
-  const [income1, setIncome1] = useState("");
-  const [income2, setIncome2] = useState("");
-  const [income3, setIncome3] = useState("");
-  const [income4, setIncome4] = useState("");
+  const defaultRent = initialRent || "1800";
+  const defaultIncome = initialRent
+    ? String(Math.round(safeNumber(initialRent) * 36))
+    : "68000";
+
+  const [rentAmount, setRentAmount] = useState(defaultRent);
+  const [incomes, setIncomes] = useState<string[]>([defaultIncome]);
   const [debtPayments, setDebtPayments] = useState("");
-  const [hasSupportPerson, setHasSupportPerson] = useState("no");
+  const [hasSupportPerson, setHasSupportPerson] = useState<"no" | "yes">("no");
   const [supportPersonIncome, setSupportPersonIncome] = useState("");
 
   useEffect(() => {
@@ -49,16 +48,12 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
     let cancelled = false;
 
     window.setTimeout(() => {
-      if (cancelled) {
-        return;
-      }
-
+      if (cancelled) return;
       if (queryRent && safeNumber(queryRent) >= 0) {
         setRentAmount(queryRent);
       }
-
       if (queryIncome && safeNumber(queryIncome) >= 0) {
-        setIncome1(queryIncome);
+        setIncomes([queryIncome]);
       }
     }, 0);
 
@@ -70,22 +65,19 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
   const country = getCountryConfig(defaultCountryCode);
   const rent = safeNumber(rentAmount);
   const monthlyRent = normalizeRentToMonthly(rent, "monthly");
-  const applicantIncomes = [income1, income2, income3, income4].map(safeNumber);
+  const applicantIncomes = incomes.map(safeNumber);
   const combinedIncome = applicantIncomes.reduce((sum, income) => sum + income, 0);
   const hasCoSigner = hasSupportPerson === "yes";
   const supportIncome = hasCoSigner ? safeNumber(supportPersonIncome) : 0;
   const monthlyDebt = safeNumber(debtPayments);
   const grossMonthlyIncome = calculateMonthlyIncomeFromAnnualIncome(combinedIncome);
-  const remainingAfterRent = grossMonthlyIncome - monthlyRent - monthlyDebt;
+  const estTakeHomeMonthly = estimateUsTakeHomeMonthly(combinedIncome);
+  const remainingAfterTax = estTakeHomeMonthly - monthlyRent - monthlyDebt;
   const rentPercentage = calculateRentToIncomePercentage(monthlyRent, combinedIncome);
   const incomeMultiple = calculateIncomeMultiple(monthlyRent, combinedIncome);
-  const supportPersonLabel = "co-signer";
   const negativeInput = hasNegativeValue([
     rentAmount,
-    income1,
-    income2,
-    income3,
-    income4,
+    ...incomes,
     debtPayments,
     hasCoSigner ? supportPersonIncome : "",
   ]);
@@ -130,18 +122,29 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
     enabled: showStats,
   });
 
+  function updateIncome(index: number, value: string) {
+    setIncomes((current) => current.map((item, i) => (i === index ? value : item)));
+  }
+
+  function addApplicant() {
+    setIncomes((current) => (current.length < 4 ? [...current, ""] : current));
+  }
+
+  function removeApplicant(index: number) {
+    setIncomes((current) => (current.length > 1 ? current.filter((_, i) => i !== index) : current));
+  }
+
   return (
     <CalculatorLayout
       calculatorName="Rent Affordability Calculator"
       resultReady={showStats}
       resultSummary={result.title}
       form={
-        <section className="form-card space-y-4 p-4 sm:p-5">
-
+        <section className="form-card space-y-5 p-4 sm:p-5">
           <FormSection
             step="Step 1"
             title="Rent details"
-            description="Add the advertised rent. Debt payments are shown for budgeting only."
+            description="Add the monthly rent. Debt payments are optional and used for your after-tax leftover estimate."
           >
             <InputField
               id="rent-amount"
@@ -157,43 +160,91 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
               value={debtPayments}
               onChange={setDebtPayments}
               prefix={country.currencySymbol}
-              helpText="Optional budgeting note only. This does not change the example affordability result."
+              placeholder="0"
+              helpText="Optional (car, student loans, cards)."
             />
           </FormSection>
 
           <FormSection
             step="Step 2"
             title="Applicant income"
-            description="Add annual income for the renters on the apartment application."
+            description="Annual gross income (before tax) for each renter on the lease."
           >
-            <InputField id="income-1" label="Applicant 1 annual income" value={income1} onChange={setIncome1} prefix={country.currencySymbol} required />
-            <InputField id="income-2" label="Applicant 2 annual income" value={income2} onChange={setIncome2} prefix={country.currencySymbol} />
-            <InputField id="income-3" label="Applicant 3 annual income" value={income3} onChange={setIncome3} prefix={country.currencySymbol} />
-            <InputField id="income-4" label="Applicant 4 annual income" value={income4} onChange={setIncome4} prefix={country.currencySymbol} />
+            {incomes.map((val, index) => (
+              <div key={index} className="space-y-1.5">
+                <InputField
+                  id={`income-${index + 1}`}
+                  label={
+                    incomes.length === 1
+                      ? "Annual income (before tax)"
+                      : `Applicant ${index + 1} annual income`
+                  }
+                  value={val}
+                  onChange={(next) => updateIncome(index, next)}
+                  prefix={country.currencySymbol}
+                  required={index === 0}
+                />
+                {index > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => removeApplicant(index)}
+                    className="text-xs font-semibold text-muted hover:text-bad"
+                  >
+                    Remove applicant {index + 1}
+                  </button>
+                ) : null}
+              </div>
+            ))}
+            {incomes.length < 4 ? (
+              <div className="flex items-end md:col-span-2">
+                <button
+                  type="button"
+                  onClick={addApplicant}
+                  className="btn-secondary min-h-[42px] px-4 py-2 text-sm"
+                >
+                  + Add co-applicant or roommate
+                </button>
+              </div>
+            ) : null}
           </FormSection>
 
           <FormSection
             step="Step 3"
             title="Co-signer support"
-            description={`Optional. Add this only if a ${supportPersonLabel} is part of the application.`}
+            description="Optional. Add a co-signer if someone else is backing the lease."
           >
-            <SelectField
-              id="has-support-person"
-              label={`Has ${supportPersonLabel}?`}
-              value={hasSupportPerson}
-              onChange={setHasSupportPerson}
-              options={[
-                { label: "No", value: "no" },
-                { label: "Yes", value: "yes" },
-              ]}
-            />
+            <div>
+              <p className="block text-sm font-semibold text-ink">Have a co-signer?</p>
+              <div
+                className="mt-2 grid grid-cols-2 gap-2"
+                role="group"
+                aria-label="Have a co-signer?"
+              >
+                {(["no", "yes"] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setHasSupportPerson(opt)}
+                    aria-pressed={hasSupportPerson === opt}
+                    className={`min-h-[46px] rounded-lg border px-3 text-sm font-semibold transition ${
+                      hasSupportPerson === opt
+                        ? "border-accent bg-accent-soft text-accent-dark"
+                        : "border-rule-strong bg-white text-ink-2 hover:border-muted"
+                    }`}
+                  >
+                    {opt === "no" ? "No" : "Yes"}
+                  </button>
+                ))}
+              </div>
+            </div>
             {hasCoSigner ? (
               <InputField
                 id="support-person-income"
-                label={`${supportPersonLabel[0].toUpperCase()}${supportPersonLabel.slice(1)} annual income`}
+                label="Co-signer annual income"
                 value={supportPersonIncome}
                 onChange={setSupportPersonIncome}
                 prefix={country.currencySymbol}
+                placeholder="90000"
               />
             ) : null}
           </FormSection>
@@ -201,25 +252,40 @@ export function RentReferencingCalculator({ initialRent = "" }: { initialRent?: 
       }
       result={
         <>
-          <ResultCard title={result.title} description={result.description} tone={result.tone} badgeLabel={result.title}>
+          <ResultCard
+            title={result.title}
+            description={result.description}
+            tone={result.tone}
+            badgeLabel={result.title}
+          >
             {showStats ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <Stat label="Apartment location" value={country.name} />
-                <Stat label="Monthly rent estimate" value={currency(monthlyRent)} />
-                <Stat label="Your combined income" value={currency(combinedIncome)} />
+                <Stat label="Income multiple" value={`${incomeMultiple.toFixed(2)}x rent`} />
+                <Stat label="Rent share of gross" value={formatPercentage(rentPercentage)} />
                 <Stat label="Gross monthly income" value={currency(grossMonthlyIncome)} />
-                <Stat label="Rent as gross income" value={formatPercentage(rentPercentage)} />
-                <Stat label="Income multiple" value={`${incomeMultiple.toFixed(2)}x monthly rent`} />
-                <Stat label="Required income at 3x" value={currency(required3x)} />
-                {supportIncome > 0 ? <Stat label="Co-signer income" value={currency(supportIncome)} /> : null}
-                <Stat label="After rent and debt" value={currency(remainingAfterRent)} />
+                <Stat label="Required at 3x rent" value={`${currency(required3x)}/yr`} />
+                <Stat
+                  label="Est. left after rent & debt"
+                  value={
+                    remainingAfterTax >= 0
+                      ? `${currency(remainingAfterTax)}/mo`
+                      : `-${currency(Math.abs(remainingAfterTax))}/mo`
+                  }
+                />
+                <Stat
+                  label="Est. take-home (fed. + FICA)"
+                  value={`${currency(estTakeHomeMonthly)}/mo`}
+                />
+                {supportIncome > 0 ? (
+                  <Stat label="Co-signer income" value={`${currency(supportIncome)}/yr`} />
+                ) : null}
               </div>
             ) : null}
           </ResultCard>
           <HowEstimateWorks>
-            Uses common US apartment affordability examples, including gross
-            monthly income around 2.5x rent or 3x rent. A co-signer can be part
-            of the estimate when available.
+            Compares gross income against common US 2.5x and 3x landlord checks.
+            Estimated leftover cash subtracts 2026 single-filer federal tax &amp;
+            7.65% FICA (before state tax and utilities).
           </HowEstimateWorks>
         </>
       }

@@ -12,7 +12,7 @@ export const tools = [
     href: "/rent-affordability-calculator",
     description: "Compare monthly rent with gross monthly income before you apply.",
     bestFor: "Checking common 2.5x rent and 3x rent examples.",
-    ctaLabel: "Check your score",
+    ctaLabel: "Check affordability",
   },
   {
     title: "Co-signer Income Calculator",

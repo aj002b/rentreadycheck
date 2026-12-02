@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const navItems = [
-  { label: "Readiness Score", href: "/rent-readiness-score/" },
-  { label: "Guides", href: "/guides" },
-  { label: "About", href: "/about" },
+  { label: "Affordability", href: "/rent-affordability-calculator/" },
+  { label: "Guides", href: "/guides/" },
+  { label: "About", href: "/about/" },
 ];
 
 const calculatorLinks = [
@@ -71,8 +71,8 @@ export function Header() {
         </Link>
 
         <nav className="app-header__nav" aria-label="Main navigation">
-          <Link href="/rent-readiness-score/" className="app-header__link">
-            Readiness Score
+          <Link href="/rent-affordability-calculator/" className="app-header__link">
+            Affordability
           </Link>
           <div
             ref={toolsRef}
@@ -137,8 +137,8 @@ export function Header() {
           ))}
         </nav>
 
-        <Link href="/rent-readiness-score/#score-form" className="app-header__cta">
-          Start My Check
+        <Link href="/rent-readiness-score/" className="app-header__cta">
+          Readiness Score
         </Link>
 
         <button
@@ -186,8 +186,8 @@ export function Header() {
               </Link>
             ))}
           </div>
-          <Link href="/rent-readiness-score/#score-form" className="app-header__mobile-cta" onClick={() => setOpen(false)}>
-            Start My Check
+          <Link href="/rent-readiness-score/" className="app-header__mobile-cta" onClick={() => setOpen(false)}>
+            Readiness Score
           </Link>
         </nav>
       ) : null}

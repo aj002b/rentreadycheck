@@ -8,7 +8,6 @@ import {
 } from "@/components/CalculatorLayout";
 import { InputField } from "@/components/InputField";
 import { ResultCard } from "@/components/ResultCard";
-import { SelectField } from "@/components/SelectField";
 import { useCalculatorResultTracking } from "@/lib/analytics";
 import {
   formatCurrencyByCountry,
@@ -17,25 +16,28 @@ import {
   safeNumber,
   splitRentByWeights,
 } from "@/lib/calculations";
-import {
-  defaultCountryCode,
-  getCountryConfig,
-} from "@/lib/countries";
+import { defaultCountryCode, getCountryConfig } from "@/lib/countries";
 import { useState } from "react";
 
 type SplitMethod = "equal" | "income" | "room";
 
+const splitMethodOptions: Array<{ label: string; value: SplitMethod }> = [
+  { label: "Equal", value: "equal" },
+  { label: "By income", value: "income" },
+  { label: "By room size", value: "room" },
+];
+
 export function RentSplitCalculator() {
-  const [monthlyRent, setMonthlyRent] = useState("");
+  const [monthlyRent, setMonthlyRent] = useState("2400");
   const [splitMethod, setSplitMethod] = useState<SplitMethod>("equal");
-  const [tenantCount, setTenantCount] = useState("2");
+  const [tenantCount, setTenantCount] = useState(2);
   const [names, setNames] = useState(["", "", "", ""]);
-  const [incomes, setIncomes] = useState(["", "", "", ""]);
-  const [roomScores, setRoomScores] = useState(["1", "1", "1", "1"]);
+  const [incomes, setIncomes] = useState(["48000", "72000", "55000", "55000"]);
+  const [roomScores, setRoomScores] = useState(["1", "1.5", "1", "1"]);
 
   const country = getCountryConfig(defaultCountryCode);
   const rent = safeNumber(monthlyRent);
-  const count = safeNumber(tenantCount);
+  const count = tenantCount;
   const activeNames = names.slice(0, count);
   const activeIncomes = incomes.slice(0, count).map(safeNumber);
   const activeScores = roomScores.slice(0, count).map(safeNumber);
@@ -91,8 +93,8 @@ export function RentSplitCalculator() {
       splitMethod === "equal"
         ? "Each roommate pays the same monthly share."
         : splitMethod === "income"
-          ? "Each roommate pays a share based on their share of total income."
-          : "Each roommate pays a share based on the room size scores.";
+          ? "Each roommate pays a share proportional to combined income."
+          : "Each roommate pays a share based on room size scores.";
     tone = "positive";
   }
 
@@ -120,45 +122,119 @@ export function RentSplitCalculator() {
     <CalculatorLayout
       calculatorName="Rent Split Calculator"
       resultReady={hasResult}
-      resultSummary={title}
+      resultSummary={
+        hasResult
+          ? rows.map((r) => `${r.name}: ${currency(r.share)}`).join(" · ")
+          : title
+      }
       form={
-        <section className="form-card space-y-4 p-4 sm:p-5">
-
+        <section className="form-card space-y-5 p-4 sm:p-5">
           <FormSection
             step="Step 1"
-            title="Rent details"
-            description="Add the monthly rent and choose how many people are sharing."
+            title="Rent & roommates"
+            description="Enter total monthly rent and select how many roommates are splitting."
           >
-            <InputField id="monthly-rent" label="Monthly rent" value={monthlyRent} onChange={setMonthlyRent} prefix={country.currencySymbol} required />
-            <SelectField id="tenant-count" label="Number of roommates" value={tenantCount} onChange={setTenantCount} options={[{ label: "2 roommates", value: "2" }, { label: "3 roommates", value: "3" }, { label: "4 roommates", value: "4" }]} />
+            <InputField
+              id="monthly-rent"
+              label="Total monthly rent"
+              value={monthlyRent}
+              onChange={setMonthlyRent}
+              prefix={country.currencySymbol}
+              required
+            />
+            <div>
+              <p className="block text-sm font-semibold text-ink">Number of roommates</p>
+              <div
+                className="mt-2 grid grid-cols-3 gap-2"
+                role="group"
+                aria-label="Number of roommates"
+              >
+                {[2, 3, 4].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setTenantCount(num)}
+                    aria-pressed={tenantCount === num}
+                    className={`min-h-[46px] rounded-lg border px-3 text-sm font-semibold transition ${
+                      tenantCount === num
+                        ? "border-accent bg-accent-soft text-accent-dark"
+                        : "border-rule-strong bg-white text-ink-2 hover:border-muted"
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+            </div>
           </FormSection>
 
           <FormSection
             step="Step 2"
             title="Split method"
-            description="Choose whether to split equally, by income, or by room size."
+            description="Compare equal, income-based, or room-size splits instantly."
             columns="grid-cols-1"
           >
-            <SelectField id="split-method" label="Split method" value={splitMethod} onChange={(value) => setSplitMethod(value as SplitMethod)} options={[{ label: "Equal split", value: "equal" }, { label: "Income-based split", value: "income" }, { label: "Room-size split", value: "room" }]} />
+            <div
+              className="grid grid-cols-3 gap-2"
+              role="group"
+              aria-label="Split method"
+            >
+              {splitMethodOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setSplitMethod(option.value)}
+                  aria-pressed={splitMethod === option.value}
+                  className={`min-h-[46px] rounded-lg border px-2 py-2 text-center text-sm font-semibold transition ${
+                    splitMethod === option.value
+                      ? "border-accent bg-accent-soft text-accent-dark"
+                      : "border-rule-strong bg-white text-ink-2 hover:border-muted"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </FormSection>
 
           <FormSection
             step="Step 3"
             title="Roommate details"
-            description="Names are optional. Income or room scores are only needed for those split methods."
+            description="Names are optional. Enter incomes or room scores when using those methods."
             columns="md:grid-cols-2"
           >
             {Array.from({ length: count }, (_, index) => (
-              <div key={index} className="rounded-xl border border-rule bg-white p-4">
-                <InputField id={`tenant-name-${index}`} label={`Roommate ${index + 1} name`} value={names[index]} onChange={(value) => updateList(setNames, names, index, value)} placeholder={`Roommate ${index + 1}`} type="text" />
+              <div key={index} className="rounded-xl border border-rule bg-paper/40 p-4">
+                <InputField
+                  id={`tenant-name-${index}`}
+                  label={`Roommate ${index + 1} name`}
+                  value={names[index]}
+                  onChange={(value) => updateList(setNames, names, index, value)}
+                  placeholder={`Roommate ${index + 1}`}
+                  type="text"
+                />
                 {splitMethod === "income" ? (
                   <div className="mt-4">
-                    <InputField id={`tenant-income-${index}`} label="Annual income" value={incomes[index]} onChange={(value) => updateList(setIncomes, incomes, index, value)} prefix={country.currencySymbol} required />
+                    <InputField
+                      id={`tenant-income-${index}`}
+                      label="Annual income"
+                      value={incomes[index]}
+                      onChange={(value) => updateList(setIncomes, incomes, index, value)}
+                      prefix={country.currencySymbol}
+                      required
+                    />
                   </div>
                 ) : null}
                 {splitMethod === "room" ? (
                   <div className="mt-4">
-                    <InputField id={`room-score-${index}`} label="Room size score" value={roomScores[index]} onChange={(value) => updateList(setRoomScores, roomScores, index, value)} helpText="Example: small 1, medium 1.25, large 1.5" required />
+                    <InputField
+                      id={`room-score-${index}`}
+                      label="Room size score"
+                      value={roomScores[index]}
+                      onChange={(value) => updateList(setRoomScores, roomScores, index, value)}
+                      helpText="Small = 1, medium = 1.25, large = 1.5"
+                      required
+                    />
                   </div>
                 ) : null}
               </div>
@@ -168,23 +244,32 @@ export function RentSplitCalculator() {
       }
       result={
         <>
-          <ResultCard title={title} description={description} tone={tone} badgeLabel={hasResult ? "Estimated split" : "Add details"}>
+          <ResultCard
+            title={title}
+            description={description}
+            tone={tone}
+            badgeLabel={hasResult ? "Estimated split" : "Add details"}
+          >
             {hasResult ? (
-              <div className="overflow-x-auto rounded-xl border border-rule bg-surface">
-                <table className="w-full min-w-[420px] text-left text-sm">
-                  <thead className="border-b border-rule text-muted">
+              <div className="overflow-hidden rounded-xl border border-rule bg-surface">
+                <table className="w-full text-left text-sm [font-variant-numeric:tabular-nums]">
+                  <thead className="border-b border-rule bg-paper text-xs font-semibold text-muted">
                     <tr>
-                      <th className="px-4 py-3">Roommate</th>
-                      <th className="px-4 py-3">Monthly share</th>
-                      <th className="px-4 py-3">Percentage</th>
+                      <th className="px-3 py-2.5 sm:px-4">Roommate</th>
+                      <th className="px-3 py-2.5 text-right sm:px-4">Monthly</th>
+                      <th className="px-3 py-2.5 text-right sm:px-4">Share</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((row, index) => (
                       <tr key={index} className="border-b border-paper last:border-0">
-                        <td className="px-4 py-3 font-bold text-ink">{row.name}</td>
-                        <td className="px-4 py-3">{currency(row.share)}</td>
-                        <td className="px-4 py-3">{formatPercentage(row.percentage)}</td>
+                        <td className="px-3 py-3 font-bold text-ink sm:px-4">{row.name}</td>
+                        <td className="px-3 py-3 text-right font-bold text-accent-dark sm:px-4">
+                          {currency(row.share)}
+                        </td>
+                        <td className="px-3 py-3 text-right text-muted sm:px-4">
+                          {formatPercentage(row.percentage)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -193,8 +278,8 @@ export function RentSplitCalculator() {
             ) : null}
           </ResultCard>
           <HowEstimateWorks>
-            The split method controls whether shares are equal, income-weighted,
-            or based on room size scores.
+            Whole-dollar shares are rounded and adjusted so they always add up
+            to your exact monthly rent.
           </HowEstimateWorks>
         </>
       }

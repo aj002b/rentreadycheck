@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ScoreGauge, scoreLevel } from "@/components/ScoreGauge";
+import { useEffect, useMemo, useState } from "react";
+import { QUICK_SCORE_DRAFT_KEY } from "@/components/homepage/QuickScoreForm";
+import { ScoreGauge } from "@/components/ScoreGauge";
 import {
   calculateReadinessScore,
   getScoreImprovements,
@@ -14,6 +15,7 @@ import {
   type ReadinessScoreResult,
   type RoommateOption,
 } from "@/lib/readinessScore";
+import { estimateUsTakeHomeMonthly } from "@/lib/incomeRent";
 import { rentReadinessFaqs } from "@/lib/rentReadinessFaqs";
 import { useCalculatorEngagementTracking } from "@/lib/analytics";
 
@@ -143,6 +145,13 @@ function validate(input: ReadinessScoreInput) {
   return errors;
 }
 
+function formatWholeInput(raw: string) {
+  if (!raw) return "";
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return "";
+  return num.toLocaleString("en-US");
+}
+
 function Field({
   label,
   value,
@@ -165,20 +174,18 @@ function Field({
         </span>
         <input
           className={`field-control min-h-12 pl-8 text-base font-bold ${
-            error ? "border-rule-strong bg-paper" : ""
+            error ? "!border-bad bg-paper" : ""
           }`}
-          inputMode="decimal"
-          min="0"
-          step="any"
-          type="number"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          inputMode="numeric"
+          type="text"
+          value={formatWholeInput(value)}
+          onChange={(event) => onChange(event.target.value.replace(/[^0-9]/g, ""))}
           aria-label={label}
           aria-invalid={Boolean(error)}
         />
       </div>
       {error ? (
-        <p className="mt-2 text-sm font-semibold text-accent-dark">{error}</p>
+        <p className="mt-2 text-sm font-semibold text-bad">{error}</p>
       ) : null}
     </div>
   );
@@ -195,16 +202,17 @@ function OptionGroup<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const cols = options.length === 3 ? "grid-cols-3" : "sm:grid-cols-2";
   return (
     <div>
       <p className="mb-2 text-sm font-bold text-ink-2">{label}</p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className={`grid gap-2 ${cols}`}>
         {options.map((option) => (
           <button
             key={option}
             type="button"
             onClick={() => onChange(option)}
-            className={`min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${
+            className={`min-h-11 rounded-xl border px-3 py-2 text-center text-sm font-bold transition ${
               value === option
                 ? "border-accent bg-accent-soft text-accent-dark"
                 : "border-rule bg-white text-ink-2 hover:border-rule-strong"
@@ -219,13 +227,27 @@ function OptionGroup<T extends string>({
   );
 }
 
-function ResultDashboard({ result }: { result: ReadinessScoreResult }) {
+function ResultDashboard({
+  result,
+  annualIncome,
+  monthlyRent,
+}: {
+  result: ReadinessScoreResult;
+  annualIncome: number;
+  monthlyRent: number;
+}) {
+  const takeHomeMonthly = estimateUsTakeHomeMonthly(annualIncome);
+  const leftAfterRent = Math.round(takeHomeMonthly - monthlyRent);
+
   const keyNumbers = [
     { label: "Income multiple", value: `${result.rentMultiple.toFixed(1)}x` },
     { label: "Rent-to-income", value: formatPercent(result.rentToIncomePercent) },
     {
-      label: "Estimated move-in need",
-      value: formatCurrency(result.estimatedMoveInNeed),
+      label: "Est. left after rent",
+      value:
+        leftAfterRent >= 0
+          ? `${formatCurrency(leftAfterRent)}/mo`
+          : `-${formatCurrency(Math.abs(leftAfterRent))}/mo`,
     },
     {
       label: result.savingsGap > 0 ? "Savings gap" : "Savings surplus",
@@ -240,20 +262,17 @@ function ResultDashboard({ result }: { result: ReadinessScoreResult }) {
       aria-live="polite"
       className="premium-card-strong overflow-hidden p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-muted">
-          Rent Readiness Score
+          Live Rent Readiness Score
         </p>
-        <span
-          className="status-chip"
-          style={{ background: scoreLevel(result.score).soft, color: scoreLevel(result.score).text }}
-        >
-          {result.label}
-        </span>
+        <a href="#category-breakdown" className="text-xs font-bold text-accent hover:underline">
+          Full breakdown ↓
+        </a>
       </div>
 
-      <div className="mt-4">
-        <ScoreGauge score={result.score} label={result.label} size="lg" />
+      <div className="mt-3">
+        <ScoreGauge score={result.score} label={result.label} size="lg" showPill />
         <p className="sr-only">
           Score {result.score} out of 100, {result.label}
         </p>
@@ -372,7 +391,7 @@ function CategoryBreakdown({
   ];
 
   return (
-    <section className="site-container py-10">
+    <section id="category-breakdown" className="site-container scroll-mt-24 py-10">
       <div className="max-w-3xl">
         <h2 className="text-3xl font-bold text-ink">
           Category breakdown
@@ -633,45 +652,59 @@ function RentReadinessFaq() {
 
 export function RentReadinessAssessment() {
   const [values, setValues] = useState(defaults);
-  const [hasCalculated, setHasCalculated] = useState(false);
-  const [errors, setErrors] = useState<
-    Partial<Record<keyof ReadinessScoreInput, string>>
-  >({});
+
+  // Pick up numbers saved from the homepage Quick Score form privately via sessionStorage.
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      try {
+        const raw = window.sessionStorage.getItem(QUICK_SCORE_DRAFT_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Partial<FormValues>;
+        window.sessionStorage.removeItem(QUICK_SCORE_DRAFT_KEY);
+        setValues((current) => ({
+          ...current,
+          monthlyRent: parsed.monthlyRent || current.monthlyRent,
+          annualIncome: parsed.annualIncome || current.annualIncome,
+          savings: parsed.savings ?? current.savings,
+          monthlyDebt: parsed.monthlyDebt ?? current.monthlyDebt,
+          cosigner:
+            parsed.cosigner === "Yes" || parsed.cosigner === "No" || parsed.cosigner === "Not sure"
+              ? parsed.cosigner
+              : current.cosigner,
+        }));
+      } catch {
+        // Ignore storage errors.
+      }
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const input = useMemo(() => buildInput(values), [values]);
-  const currentErrors = useMemo(() => validate(input), [input]);
+  const errors = useMemo(() => validate(input), [input]);
   const result = useMemo(
     () =>
-      Object.keys(currentErrors).length === 0
+      Object.keys(errors).length === 0
         ? calculateReadinessScore(input)
         : null,
-    [currentErrors, input],
+    [errors, input],
   );
   const markInteraction = useCalculatorEngagementTracking(
     "Rent Readiness Score",
-    hasCalculated && result !== null,
+    result !== null,
   );
 
   const update = <Key extends keyof FormValues>(key: Key, value: FormValues[Key]) => {
-    const nextValues = { ...values, [key]: value };
-    setValues(nextValues);
-    if (hasCalculated) {
-      setErrors(validate(buildInput(nextValues)));
-    }
-  };
-
-  const calculate = () => {
-    setErrors(currentErrors);
-    if (Object.keys(currentErrors).length === 0) {
-      markInteraction();
-      setHasCalculated(true);
-    }
+    markInteraction();
+    setValues((current) => ({ ...current, [key]: value }));
   };
 
   const reset = () => {
     setValues(defaults);
-    setHasCalculated(false);
-    setErrors({});
   };
 
   return (
@@ -715,7 +748,6 @@ export function RentReadinessAssessment() {
             className="form-card p-5 sm:p-6"
             onSubmit={(event) => {
               event.preventDefault();
-              calculate();
             }}
             noValidate
           >
@@ -825,22 +857,29 @@ export function RentReadinessAssessment() {
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <button type="submit" className="btn-primary min-h-12 sm:flex-1">
-                Calculate My Score
-              </button>
+              <a
+                href="#category-breakdown"
+                className="btn-primary min-h-12 sm:flex-1"
+              >
+                See full category breakdown ↓
+              </a>
               <button
                 type="button"
-                className="btn-secondary min-h-12 sm:w-36"
+                className="btn-secondary min-h-12 sm:w-40"
                 onClick={reset}
               >
-                Reset
+                Reset defaults
               </button>
             </div>
           </form>
 
           <div className="lg:sticky lg:top-24">
-            {hasCalculated && result ? (
-              <ResultDashboard result={result} />
+            {result ? (
+              <ResultDashboard
+                result={result}
+                annualIncome={input.annualIncome}
+                monthlyRent={input.monthlyRent}
+              />
             ) : (
               <EmptyResultCard />
             )}
@@ -848,7 +887,7 @@ export function RentReadinessAssessment() {
         </div>
       </section>
 
-      {hasCalculated && result ? (
+      {result ? (
         <>
           <CategoryBreakdown result={result} input={input} />
           <StrengthsAndWatchOuts result={result} />

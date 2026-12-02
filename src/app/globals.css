@@ -172,6 +172,25 @@ button {
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
+  .select-control {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+    cursor: pointer;
+  }
+
+  /* Hide ugly browser number spinners for cleaner dollar/score inputs. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
   .btn-primary,
   .btn-secondary {
     @apply inline-flex min-h-[46px] items-center justify-center rounded-md px-5 py-3 text-center text-[15px] font-semibold leading-none transition;

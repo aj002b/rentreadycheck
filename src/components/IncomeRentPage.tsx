@@ -62,7 +62,7 @@ function DataTable({
               <th
                 key={header}
                 scope="col"
-                className={`px-3 py-3 font-semibold sm:px-4 ${index > 0 ? "text-right" : ""}`}
+                className={`px-3 py-3 font-semibold sm:px-4 ${index > 0 ? "whitespace-nowrap text-right" : ""}`}
               >
                 {header}
               </th>
@@ -261,7 +261,7 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
               </p>
               <DataTable
                 caption={`Maximum rent for ${page.label} under each rule`}
-                headers={["Rule", "How it's worked out", "Max rent / month", "Per year"]}
+                headers={["Rule", "Formula", "Max / month", "Per year"]}
                 rows={rentRules.map((rule) => [
                   rule.name,
                   rule.formula,
@@ -286,7 +286,7 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
               </p>
               <DataTable
                 caption={`Estimated after-tax rent burden on ${page.label}`}
-                headers={["Rent benchmark", "Rent / month", "% of est. take-home", "Left after rent"]}
+                headers={["Rule", "Rent/mo", "% net", "Left/mo"]}
                 rows={rentRules.map((rule) => {
                   const rent = rule.maxRent(monthly);
                   const pct = takeHomeMonthly > 0 ? Math.round((rent / takeHomeMonthly) * 100) : 0;
@@ -295,7 +295,7 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
                     rule.name,
                     formatUSD(rent),
                     `${pct}%`,
-                    <strong key={`rem-${rule.id}`}>{formatUSD(remaining)} /mo</strong>,
+                    <strong key={`rem-${rule.id}`}>{formatUSD(remaining)}</strong>,
                   ];
                 })}
               />

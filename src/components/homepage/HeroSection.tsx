@@ -21,7 +21,7 @@ export default function HeroSection() {
     <section className="home-hero">
       <div className="site-container home-hero__grid">
         <div className="home-hero__copy">
-          <h1>Work out what rent you can afford before you apply</h1>
+          <h1>See what rent you can afford before you apply</h1>
 
           <p className="home-hero__sub">
             Compare rent with your income, plan your move-in costs, and find a fair

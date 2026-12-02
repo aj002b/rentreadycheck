@@ -47,28 +47,22 @@ export function CalculatorLayout({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.82fr)] lg:items-start">
-        <motion.div
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.84fr)] lg:items-start">
+        <div
           ref={formRef}
           onChangeCapture={markInteraction}
           onSubmitCapture={markInteraction}
-          className="space-y-5"
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.25, ease: easeOut }}
+          className="min-w-0 space-y-5"
         >
           {form}
-        </motion.div>
-        <motion.div
+        </div>
+        <div
           ref={resultRef}
-          className="scroll-mt-20 space-y-4 lg:sticky lg:top-24"
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.25, ease: easeOut, delay: reduceMotion ? 0 : 0.06 }}
+          className="min-w-0 scroll-mt-24 space-y-4 lg:sticky lg:top-[88px]"
         >
           {result}
           <ShareTool />
-        </motion.div>
+        </div>
       </div>
       {showMobileBar ? (
         <button

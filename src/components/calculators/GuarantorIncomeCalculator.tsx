@@ -18,17 +18,22 @@ import {
   normalizeRentToMonthly,
   safeNumber,
 } from "@/lib/calculations";
-import {
-  defaultCountryCode,
-  getCountryConfig,
-} from "@/lib/countries";
+import { defaultCountryCode, getCountryConfig } from "@/lib/countries";
 import { useState } from "react";
 
+const thresholdOptions = [
+  { label: "3x monthly rent (36x annual)", value: "3" },
+  { label: "4x monthly rent (48x annual — common)", value: "4" },
+  { label: "5x monthly rent (60x annual)", value: "5" },
+  { label: "6x monthly rent (72x annual)", value: "6" },
+  { label: "80x monthly rent (NYC guarantor rule)", value: "6.6666667" },
+];
+
 export function GuarantorIncomeCalculator() {
-  const [rentAmount, setRentAmount] = useState("");
-  const [supportPersonIncome, setSupportPersonIncome] = useState("");
+  const [rentAmount, setRentAmount] = useState("1800");
+  const [supportPersonIncome, setSupportPersonIncome] = useState("90000");
   const [applicantIncome, setApplicantIncome] = useState("");
-  const [threshold, setThreshold] = useState("3");
+  const [threshold, setThreshold] = useState("4");
 
   const country = getCountryConfig(defaultCountryCode);
   const monthlyRent = normalizeRentToMonthly(safeNumber(rentAmount), "monthly");
@@ -37,19 +42,12 @@ export function GuarantorIncomeCalculator() {
   const selectedThreshold = safeNumber(threshold);
   const currency = (value: number) => formatCurrencyByCountry(value, country.code);
   const negativeInput = hasNegativeValue([rentAmount, supportPersonIncome, applicantIncome]);
-  const supportPersonLabel = "co-signer";
 
-  const thresholdOptions = [
-    { label: "2.5x monthly rent", value: "2.5" },
-    { label: "3x monthly rent", value: "3" },
-    { label: "3.5x monthly rent", value: "3.5" },
-  ];
-
-  const required = monthlyRent * selectedThreshold * 12;
+  const required = Math.round(monthlyRent * selectedThreshold * 12);
   const difference = calculateDifference(supportIncome, required);
 
-  let title = `Add rent and ${supportPersonLabel} income`;
-  let description = `Enter rent and ${supportPersonLabel} income to compare against an example threshold.`;
+  let title = "Add rent and co-signer income";
+  let description = "Enter rent and co-signer income to compare against an example threshold.";
   let tone: "positive" | "warning" | "neutral" = "neutral";
   let badgeLabel = "Add details";
 
@@ -60,23 +58,23 @@ export function GuarantorIncomeCalculator() {
     badgeLabel = "Check numbers";
   } else if (monthlyRent <= 0) {
     title = "Enter the rent amount";
-    description = `The rent is needed before the ${supportPersonLabel} threshold can be estimated.`;
+    description = "The monthly rent is needed before the co-signer threshold can be estimated.";
   } else if (supportIncome <= 0) {
-    title = `Enter ${supportPersonLabel} income`;
-    description = `Add the ${supportPersonLabel} annual income to see how it compares.`;
+    title = "Enter co-signer income";
+    description = "Add the co-signer's annual gross income to see how it compares.";
   } else if (difference >= 0) {
-    title = `${supportPersonLabel[0].toUpperCase()}${supportPersonLabel.slice(1)} may meet this example threshold`;
-    description = `The ${supportPersonLabel} income is at or above the selected example threshold.`;
+    title = "Co-signer may meet this example threshold";
+    description = "The co-signer's annual income is at or above the selected requirement.";
     tone = "positive";
     badgeLabel = "Strong signal";
   } else if (Math.abs(difference) <= required * 0.1) {
-    title = `${supportPersonLabel[0].toUpperCase()}${supportPersonLabel.slice(1)} may be borderline`;
-    description = `The ${supportPersonLabel} income is close to the selected example threshold.`;
+    title = "Co-signer may be borderline";
+    description = "The co-signer's income is within 10% of the selected threshold.";
     tone = "neutral";
     badgeLabel = "Borderline signal";
   } else {
-    title = `${supportPersonLabel[0].toUpperCase()}${supportPersonLabel.slice(1)} may not meet this example threshold`;
-    description = `The ${supportPersonLabel} income is below the selected example threshold.`;
+    title = "Co-signer may not meet this example threshold";
+    description = "The co-signer's income is below the selected threshold.";
     tone = "warning";
     badgeLabel = "May need support";
   }
@@ -97,31 +95,50 @@ export function GuarantorIncomeCalculator() {
       resultSummary={title}
       form={
         <section className="form-card space-y-4 p-4 sm:p-5">
-
           <FormSection
             step="Step 1"
-            title="Rent details"
-            description="Add the rent amount so the example requirement can be estimated."
+            title="Rent & landlord rule"
+            description="Many US landlords ask co-signers for 4x–6x monthly rent (or 80x in NYC) so they can cover both their own housing and yours."
           >
-            <InputField id="rent-amount" label="Monthly rent" value={rentAmount} onChange={setRentAmount} prefix={country.currencySymbol} required />
+            <InputField
+              id="rent-amount"
+              label="Monthly rent"
+              value={rentAmount}
+              onChange={setRentAmount}
+              prefix={country.currencySymbol}
+              required
+            />
+            <SelectField
+              id="threshold"
+              label="Co-signer income rule"
+              value={threshold}
+              onChange={setThreshold}
+              options={thresholdOptions}
+            />
           </FormSection>
 
           <FormSection
             step="Step 2"
-            title="Applicant income"
-            description="Optional comparison only. This does not replace the co-signer estimate."
-            columns="grid-cols-1"
+            title="Co-signer income"
+            description="Enter the co-signer's gross annual income before tax."
           >
-            <InputField id="applicant-income" label="Applicant annual income" value={applicantIncome} onChange={setApplicantIncome} prefix={country.currencySymbol} helpText="Optional comparison only." />
-          </FormSection>
-
-          <FormSection
-            step="Step 3"
-            title="Co-signer support"
-            description={`Compare the ${supportPersonLabel} income with a selected example threshold.`}
-          >
-            <InputField id="support-person-income" label={`${supportPersonLabel[0].toUpperCase()}${supportPersonLabel.slice(1)} annual income`} value={supportPersonIncome} onChange={setSupportPersonIncome} prefix={country.currencySymbol} required />
-            <SelectField id="threshold" label="Example threshold" value={threshold} onChange={setThreshold} options={thresholdOptions} />
+            <InputField
+              id="support-person-income"
+              label="Co-signer annual income"
+              value={supportPersonIncome}
+              onChange={setSupportPersonIncome}
+              prefix={country.currencySymbol}
+              required
+            />
+            <InputField
+              id="applicant-income"
+              label="Your annual income (optional)"
+              value={applicantIncome}
+              onChange={setApplicantIncome}
+              prefix={country.currencySymbol}
+              placeholder="Optional"
+              helpText="Shown for side-by-side comparison only."
+            />
           </FormSection>
         </section>
       }
@@ -130,18 +147,26 @@ export function GuarantorIncomeCalculator() {
           <ResultCard title={title} description={description} tone={tone} badgeLabel={badgeLabel}>
             {hasResult ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <Metric label="Monthly rent estimate" value={currency(monthlyRent)} />
-                <Metric label={`Required ${supportPersonLabel} income`} value={currency(required)} />
-                <Metric label={`${supportPersonLabel} income`} value={currency(supportIncome)} />
-                <Metric label="Difference" value={`${difference >= 0 ? "Above" : "Below"} by ${currency(Math.abs(difference))}`} />
-                {applicantIncome ? <Metric label="Applicant income comparison" value={`${currency(applicant)} vs ${currency(required)}`} /> : null}
+                <Metric label="Monthly rent" value={currency(monthlyRent)} />
+                <Metric label="Required co-signer income" value={`${currency(required)}/yr`} />
+                <Metric label="Co-signer income" value={`${currency(supportIncome)}/yr`} />
+                <Metric
+                  label="Difference"
+                  value={`${difference >= 0 ? "Above" : "Below"} by ${currency(Math.abs(difference))}`}
+                />
+                {applicantIncome ? (
+                  <Metric
+                    label="Your income vs rule"
+                    value={`${currency(applicant)} vs ${currency(required)}`}
+                  />
+                ) : null}
               </div>
             ) : null}
           </ResultCard>
           <HowEstimateWorks>
-            This tool uses common US co-signer income examples such as 2.5x rent
-            or 3x rent. The landlord or property manager may still request their
-            own documents and credit review.
+            Compares co-signer gross annual income against common US guarantor
+            thresholds (3x to 6x monthly rent, plus NYC&apos;s 80x rule). Always
+            confirm credit score and residency rules with the landlord.
           </HowEstimateWorks>
         </>
       }

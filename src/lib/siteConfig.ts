@@ -21,12 +21,12 @@ export const siteConfig = {
 // you change what a page says, not for styling-only changes.
 export const publicRoutes = [
   { path: "/", priority: 1, lastModified: "2026-12-02" },
-  { path: "/rent-readiness-score", priority: 0.9, lastModified: "2026-10-01" },
+  { path: "/rent-readiness-score", priority: 0.9, lastModified: "2026-12-02" },
   { path: "/rent-affordability-calculator", priority: 0.8, lastModified: "2026-12-02" },
   { path: "/2-5x-vs-3x-rent", priority: 0.8, lastModified: "2026-11-13" },
-  { path: "/cosigner-income-calculator", priority: 0.8, lastModified: "2026-11-13" },
-  { path: "/roommate-affordability-calculator", priority: 0.8, lastModified: "2026-11-13" },
-  { path: "/move-in-cost-calculator", priority: 0.8, lastModified: "2026-10-07" },
+  { path: "/cosigner-income-calculator", priority: 0.8, lastModified: "2026-12-02" },
+  { path: "/roommate-affordability-calculator", priority: 0.8, lastModified: "2026-12-02" },
+  { path: "/move-in-cost-calculator", priority: 0.8, lastModified: "2026-12-02" },
   { path: "/rent-split-calculator", priority: 0.8, lastModified: "2026-12-02" },
   { path: "/guides", priority: 0.75, lastModified: "2026-12-02" },
   { path: "/how-much-income-to-rent-800", priority: 0.65, lastModified: "2026-12-02" },
