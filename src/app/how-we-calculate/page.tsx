@@ -44,6 +44,16 @@ export default function MethodologyPage() {
           </section>
 
           <section className="space-y-3">
+            <h2 className="text-2xl font-bold text-ink">State rent benchmarks (FY 2027 HUD Fair Market Rents)</h2>
+            <p>Our <Link href="/income-needed-to-rent-by-state/" className="text-link">income needed to rent by state</Link> table and the state comparisons on our income and rent pages are calculated from the official <a href="https://www.huduser.gov/portal/datasets/fmr.html" className="text-link">U.S. Department of Housing and Urban Development (HUD) FY 2027 Fair Market Rents</a> county and town dataset across all 50 states and Washington, D.C. (excluding US territories).</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li><strong>Population-weighted state averages:</strong> Each state&apos;s Studio through 4-Bedroom Fair Market Rent is computed as <code>round(sum(fmr × pop2024) ÷ sum(pop2024))</code> across all HUD areas in that state, matching standard housing research methodology so high-population metro areas carry proportional weight.</li>
+              <li><strong>What HUD FMR includes:</strong> HUD Fair Market Rent represents the 40th-percentile gross rent (base rent plus essential utilities such as electricity, gas, water, and trash, excluding phone/internet) for standard-quality rental units.</li>
+              <li><strong>Open CSV download:</strong> You can inspect or download the processed 50-state + D.C. dataset directly at <a href="/data/us-hud-fy2027-rent-affordability-by-state.csv" download className="text-link">us-hud-fy2027-rent-affordability-by-state.csv</a>.</li>
+            </ul>
+          </section>
+
+          <section className="space-y-3">
             <h2 className="text-2xl font-bold text-ink">Move-in costs and savings</h2>
             <p>The move-in calculator adds the deposit, first rent payment if selected, last month&apos;s rent if selected, entered fees, moving and setup costs, and the emergency buffer you choose. Savings gap = the larger of total costs minus current savings, or zero. A surplus is current savings minus costs, when positive.</p>
             <p>There is no assumed deposit amount in the standalone calculator. The worked moving-out guide uses clearly labeled example costs. Confirm actual amounts, payment dates, and local requirements before relying on a budget.</p>

@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/siteConfig";
 import { AnalyticsSettingsButton } from "@/components/CookieNotice";
 
 const links = [
+  { label: "Rent by State", href: "/income-needed-to-rent-by-state/" },
   { label: "Guides", href: "/guides" },
   { label: "About", href: "/about" },
   { label: "How we calculate", href: "/how-we-calculate/" },

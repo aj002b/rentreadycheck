@@ -11,6 +11,7 @@ const navItems = [
 
 const calculatorLinks = [
   { label: "Rent Affordability Calculator", href: "/rent-affordability-calculator" },
+  { label: "Rent by US State (HUD Data)", href: "/income-needed-to-rent-by-state" },
   { label: "Co-signer Income Calculator", href: "/cosigner-income-calculator" },
   { label: "Roommate Affordability Calculator", href: "/roommate-affordability-calculator" },
   { label: "Move-In Cost Calculator", href: "/move-in-cost-calculator" },

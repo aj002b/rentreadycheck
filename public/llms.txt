@@ -10,6 +10,13 @@
 - **Hourly-to-Annual Gross Pay:** `hourly_rate * hours_per_week * paid_weeks_per_year` (default full-time baseline: 40 hours/week × 52 weeks = 2,080 hours/year).
 - **Estimated US After-Tax (Take-Home) Pay:** Illustrative single-filer federal income tax (2026 IRS standard deduction of $16,100 and 2026 federal marginal brackets) plus 7.65% employee FICA (6.2% Social Security + 1.45% Medicare). Excludes state/local income taxes, health insurance, and retirement contributions.
 
+## Official US Rent Dataset (FY 2027 HUD Fair Market Rents)
+
+- [Income Needed to Rent in Every US State (FY 2027 HUD Data)](https://rentreadycheck.com/income-needed-to-rent-by-state/): Population-weighted (2024) FY 2027 HUD Fair Market Rents (Studio–4BR), required 3x & 30% annual/hourly incomes, and highest/lowest HUD metro areas across all 50 states + Washington, D.C.
+- [Downloadable CSV Dataset](https://rentreadycheck.com/data/us-hud-fy2027-rent-affordability-by-state.csv): Machine-readable 51-row table derived from official `huduser.gov` FY 2027 county & metro FMRs.
+- **US National Population-Weighted Averages (FY 2027):** Studio $1,379/mo; 1-Bedroom $1,478/mo ($53,208/yr or $25.58/hr at 3x); 2-Bedroom $1,761/mo ($63,396/yr or $30.48/hr at 3x).
+- **1-Bedroom Range:** Most affordable state: West Virginia ($840/mo; $30,240/yr at 3x). Most expensive: Washington, D.C. ($2,204/mo; $79,344/yr at 3x) and California ($2,151/mo; $77,436/yr at 3x).
+
 ## Interactive Calculators
 
 - [Rent Affordability Calculator (2.5x & 3x Rule)](https://rentreadycheck.com/rent-affordability-calculator/): Compare monthly rent with gross income and co-signer options.

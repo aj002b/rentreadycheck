@@ -21,6 +21,7 @@ export const siteConfig = {
 // you change what a page says, not for styling-only changes.
 export const publicRoutes = [
   { path: "/", priority: 1, lastModified: "2026-12-02" },
+  { path: "/income-needed-to-rent-by-state", priority: 0.9, lastModified: "2026-12-02" },
   { path: "/rent-readiness-score", priority: 0.9, lastModified: "2026-12-02" },
   { path: "/rent-affordability-calculator", priority: 0.8, lastModified: "2026-12-02" },
   { path: "/2-5x-vs-3x-rent", priority: 0.8, lastModified: "2026-11-13" },

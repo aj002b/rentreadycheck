@@ -16,6 +16,11 @@ export const metadata: Metadata = {
 
 const guideCards = [
   {
+    title: "Income needed to rent by US state (FY 2027)",
+    href: "/income-needed-to-rent-by-state",
+    description: "Compare official FY 2027 HUD Fair Market Rents and required salary or hourly pay across all 50 states + D.C.",
+  },
+  {
     title: "What is the 3x rent rule?",
     href: "/rent-to-income-ratio-explained",
     description: "Understand how gross monthly income can be compared with monthly rent.",

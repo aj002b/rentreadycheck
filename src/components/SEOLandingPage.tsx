@@ -170,7 +170,7 @@ export function SEOLandingPageView({ page }: { page: SEOLandingPage }) {
           </aside>
         </section>
 
-        {page.rentAmount !== undefined ? <CalculationSources housingCosts afterTax path={path} /> : null}
+        {page.rentAmount !== undefined ? <CalculationSources housingCosts afterTax hudFmr path={path} /> : null}
         {page.moveInExample ? <p className="text-sm text-muted">The worked budget is an illustrative example created by RentReadyCheck. <Link href="/how-we-calculate/" className="text-link">See how move-in totals are calculated</Link>. Reviewed {reviewedDateLabel(path)}.</p> : null}
         <FAQSection items={page.faqs} />
         <RelatedTools />

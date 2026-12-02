@@ -1,4 +1,10 @@
 import {
+  affordableStatesForRentCap,
+  HUD_FMR_FISCAL_YEAR,
+  statesNearRent,
+  usNationalHudFmr,
+} from "@/lib/hudStateRents";
+import {
   estimateUsTakeHomeMonthly,
   formatHourly,
   hourlyWageForAnnual,
@@ -74,6 +80,18 @@ function createRentAmountPage(amount: number): SEOLandingPage {
   const leftAfterRentAt3x = Math.max(0, takeHomeAt3x - amount);
   const takeHomeShareAt3x = takeHomeAt3x > 0 ? Math.round((amount / takeHomeAt3x) * 100) : 0;
 
+  const hudComparison = affordableStatesForRentCap(amount, 1);
+  const nearestStates = statesNearRent(amount, 1, 4);
+  const nearestList = nearestStates
+    .map((s) => `${s.name} (${formatDollars(s.fmr1)})`)
+    .join(", ");
+  const hudBody =
+    hudComparison.affordable.length === 0
+      ? `In official ${HUD_FMR_FISCAL_YEAR} HUD Fair Market Rent data, no US state has a statewide population-weighted 1-bedroom average at or below ${rent}/month — the lowest statewide averages are ${hudComparison.cheapest.name} (${formatDollars(hudComparison.cheapest.fmr1)}), Wyoming ($865), and Arkansas ($873), compared with the ${formatDollars(usNationalHudFmr.fmr1)} US average. Finding a ${rent} unit generally means looking in lower-cost rural counties, older studios, or splitting a multi-bedroom apartment with a roommate.`
+      : hudComparison.affordable.length === 51
+        ? `In official ${HUD_FMR_FISCAL_YEAR} HUD Fair Market Rent data, ${rent}/month is above the statewide 1-bedroom average in all 50 US states and Washington, D.C. (the national average is ${formatDollars(usNationalHudFmr.fmr1)}/month and the highest statewide average is ${hudComparison.priciest.name} at ${formatDollars(hudComparison.priciest.fmr1)}/month). Rents at or above ${rent} are most typical in high-cost coastal metros such as New York City ($2,729/month) or Santa Cruz-Watsonville, CA ($3,390/month), or for larger 2- to 3-bedroom apartments.`
+        : `In official ${HUD_FMR_FISCAL_YEAR} HUD Fair Market Rent data, ${hudComparison.affordable.length} of 51 US states + D.C. have a statewide population-weighted 1-bedroom FMR at or below ${rent}/month (versus the ${formatDollars(usNationalHudFmr.fmr1)}/month US average). States closest to ${rent}/month for a 1-bedroom include ${nearestList}. Individual metro areas can run higher or lower than state averages.`;
+
   return {
     slug: `how-much-income-to-rent-${amount}`,
     title: `Income Needed for ${rent} Rent (Hourly, Salary & After-Tax) | RentReadyCheck`,
@@ -126,6 +144,10 @@ function createRentAmountPage(amount: number): SEOLandingPage {
         body: `Landlords check gross income (${monthlyAt3x}/month at 3x), but rent comes out of take-home pay. Under 2026 single-filer federal income tax brackets and 7.65% FICA (before state tax, health insurance, or 401(k)), ${annualAt3x} a year leaves roughly ${formatDollars(takeHomeAt3x)}/month in take-home pay. Paying ${rent} rent takes about ${takeHomeShareAt3x}% of that estimated take-home pay, leaving roughly ${formatDollars(leftAfterRentAt3x)}/month for state taxes, utilities, groceries, transit, and debt.`,
       },
       {
+        heading: `How ${rent} rent compares across US states (${HUD_FMR_FISCAL_YEAR} HUD data)`,
+        body: hudBody,
+      },
+      {
         heading: "What if you meet the income check but your budget is tight?",
         body: `At ${monthlyAt3x} gross monthly income, ${rent} rent uses one third of income before taxes. A 30% housing-cost comparison would leave ${formatDollars(amount * 0.9)} for rent and utilities combined. Passing a 3x check and having a comfortable monthly budget are different questions: account for taxes, utilities, debt payments, transport, and other bills.`,
       },
@@ -145,6 +167,7 @@ function createRentAmountPage(amount: number): SEOLandingPage {
       },
     ],
     relatedLinks: [
+      { href: "/income-needed-to-rent-by-state", label: "Rent by US state (HUD FY 2027)" },
       { href: "/rent-affordability-calculator", label: "Rent affordability calculator" },
       { href: "/rent-to-income-ratio-explained", label: "3x rent rule" },
       { href: "/can-roommates-combine-income-for-rent", label: "Can roommates combine income?" },

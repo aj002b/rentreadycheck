@@ -2,6 +2,11 @@ import Link from 'next/link';
 
 const guides = [
   {
+    title: 'Income needed to rent by US state (FY 2027)',
+    desc: 'Compare official HUD Fair Market Rents and required salary or hourly pay across all 50 states + D.C.',
+    href: '/income-needed-to-rent-by-state',
+  },
+  {
     title: 'What is the 3x rent rule?',
     desc: 'Learn why most property managers want your income to be at least three times your rent.',
     href: '/rent-to-income-ratio-explained',
@@ -20,11 +25,6 @@ const guides = [
     title: 'Can I rent with bad credit?',
     desc: 'Options and strategies for renters with lower credit scores.',
     href: '/can-i-rent-with-bad-credit',
-  },
-  {
-    title: 'Rental application fees',
-    desc: 'What to expect when paying for rental application processing.',
-    href: '/rental-application-fees-explained',
   },
   {
     title: 'Security deposit basics',

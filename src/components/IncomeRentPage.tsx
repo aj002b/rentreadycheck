@@ -8,6 +8,13 @@ import { FAQSection } from "@/components/FAQSection";
 import { CalculationSources } from "@/components/CalculationSources";
 import { IncomeRentCalculator } from "@/components/calculators/IncomeRentCalculator";
 import {
+  affordableStatesForRentCap,
+  HUD_FMR_FISCAL_YEAR,
+  type HudStateRent,
+  incomeNeededForFmr,
+  usNationalHudFmr,
+} from "@/lib/hudStateRents";
+import {
   annualGrossIncome,
   DEFAULT_HOURS_PER_WEEK,
   DEFAULT_PAID_WEEKS,
@@ -22,6 +29,7 @@ import type { FAQItem } from "@/lib/site";
 import { estimateDisclaimer } from "@/lib/site";
 
 const relatedLinks = [
+  { href: "/income-needed-to-rent-by-state/", label: "Income needed to rent by US state (FY 2027)" },
   { href: "/rent-affordability-calculator/", label: "Full rent affordability calculator" },
   { href: "/rent-to-income-ratio-explained/", label: "The 3x rent rule explained" },
   { href: "/what-is-30-times-rent/", label: "What is 30 times rent?" },
@@ -169,6 +177,29 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
     .map((slug) => getIncomeRentPage(slug))
     .filter((item): item is IncomeRentPage => Boolean(item));
 
+  const stateMatch = affordableStatesForRentCap(threeX, 1);
+  const sampleStates: HudStateRent[] = (() => {
+    const picked: HudStateRent[] = [];
+    const addUnique = (s: HudStateRent | undefined) => {
+      if (s && !picked.some((existing) => existing.code === s.code)) {
+        picked.push(s);
+      }
+    };
+    if (stateMatch.affordable.length === 0) {
+      stateMatch.unaffordable.slice(0, 4).forEach(addUnique);
+      addUnique(stateMatch.priciest);
+    } else if (stateMatch.affordable.length === 51) {
+      stateMatch.affordable.slice(-4).reverse().forEach(addUnique);
+      addUnique(stateMatch.cheapest);
+    } else {
+      addUnique(stateMatch.affordable[0]);
+      stateMatch.affordable.slice(-2).forEach(addUnique);
+      addUnique(stateMatch.unaffordable[0]);
+      addUnique(stateMatch.priciest);
+    }
+    return picked;
+  })();
+
   return (
     <>
       <ArticleJsonLd headline={h1} description={page.description} path={path} />
@@ -303,8 +334,72 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
                 State income taxes (up to ~5%–10% in states that tax wages), utilities, health
                 insurance, groceries, transportation, and debt payments all come out of the
                 remaining amount. See{" "}
-                <Link href="/how-we-calculate/" className="inline-block py-1.5 font-bold text-accent hover:underline">
+                <Link href="/how-we-calculate/" className="font-bold text-accent hover:underline">
                   how our federal tax and rent formulas work
+                </Link>
+                .
+              </p>
+            </Section>
+
+            <Section id="by-state" title={`Where in the US does ${page.label} cover a 1-bedroom?`}>
+              <p>
+                {stateMatch.affordable.length === 0 ? (
+                  <>
+                    Under a 3x landlord check ({formatUSD(threeX)}/month max), {page.label} sits
+                    just below every state&apos;s statewide {HUD_FMR_FISCAL_YEAR} HUD 1-bedroom
+                    Fair Market Rent — the lowest statewide average is {stateMatch.cheapest.name}{" "}
+                    at <strong>{formatUSD(stateMatch.cheapest.fmr1)}/month</strong>, compared with{" "}
+                    <strong>{formatUSD(usNationalHudFmr.fmr1)}/month</strong> nationwide. Lower-cost
+                    rural counties, studios, or splitting a 2-bedroom with a roommate can still fit.
+                  </>
+                ) : stateMatch.affordable.length === 51 ? (
+                  <>
+                    Under a 3x landlord check ({formatUSD(threeX)}/month max), {page.label} meets
+                    or exceeds the statewide {HUD_FMR_FISCAL_YEAR} HUD 1-bedroom Fair Market Rent in{" "}
+                    <strong>all 50 US states + D.C.</strong> (the national average is{" "}
+                    {formatUSD(usNationalHudFmr.fmr1)}/month). Individual high-cost metros — such as
+                    New York City ($2,729/month) or Santa Cruz-Watsonville, CA ($3,390/month) — can
+                    still run above statewide averages.
+                  </>
+                ) : (
+                  <>
+                    Under a 3x landlord check ({formatUSD(threeX)}/month max), {page.label} meets
+                    or exceeds the statewide {HUD_FMR_FISCAL_YEAR} HUD 1-bedroom Fair Market Rent in{" "}
+                    <strong>{stateMatch.affordable.length} of 51 US states + D.C.</strong> (compared
+                    with the {formatUSD(usNationalHudFmr.fmr1)}/month US average). Coastal metros
+                    above that cap typically require a higher salary, a roommate, or a co-signer.
+                  </>
+                )}
+              </p>
+              <DataTable
+                caption={`Sample ${HUD_FMR_FISCAL_YEAR} HUD 1-bedroom Fair Market Rents compared to ${page.label}`}
+                headers={["State", "1-BR FMR", "3x/yr", "vs. 3x"]}
+                rows={sampleStates.map((s) => {
+                  const needed = incomeNeededForFmr(s.fmr1, "3x");
+                  const diff = s.fmr1 - threeX;
+                  return [
+                    `${s.name}`,
+                    formatUSD(s.fmr1),
+                    formatUSD(needed.annual),
+                    diff <= 0 ? (
+                      <strong key={`fit-${s.code}`} className="whitespace-nowrap text-emerald-700">
+                        Fits
+                      </strong>
+                    ) : (
+                      <span key={`over-${s.code}`} className="whitespace-nowrap text-amber-800">
+                        +{formatUSD(diff)}
+                      </span>
+                    ),
+                  ];
+                })}
+              />
+              <p>
+                Compare all 50 states + D.C. (Studio through 3-bedroom) in our{" "}
+                <Link
+                  href="/income-needed-to-rent-by-state/"
+                  className="font-bold text-accent hover:underline"
+                >
+                  {HUD_FMR_FISCAL_YEAR} income needed to rent by state table
                 </Link>
                 .
               </p>
@@ -487,7 +582,7 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
           </aside>
         </div>
 
-        <CalculationSources housingCosts afterTax path={path} />
+        <CalculationSources housingCosts afterTax hudFmr path={path} />
         <FAQSection items={faqs} />
       </div>
     </>

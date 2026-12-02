@@ -1,0 +1,52 @@
+state,state_code,region,pop_2024,fmr_studio_monthly,fmr_1br_monthly,fmr_2br_monthly,fmr_3br_monthly,fmr_4br_monthly,income_3x_1br_annual,hourly_3x_1br_fulltime,income_30pct_1br_annual,income_3x_2br_annual,hourly_3x_2br_fulltime,income_30pct_2br_annual,highest_cost_area,highest_cost_area_1br_monthly,lowest_cost_area,lowest_cost_area_1br_monthly
+Alabama,AL,South,5086768,949,1010,1170,1500,1728,36360,17.48,40400,42120,20.25,46800,"Daphne-Fairhope-Foley, AL",1317,"DeKalb County, AL",704
+Alaska,AK,West,735706,1098,1187,1519,2070,2484,42732,20.54,47480,54684,26.29,60760,"Aleutians West Census Area, AK",1830,Kusilvak Census Area,824
+Arizona,AZ,West,7378838,1261,1361,1616,2149,2397,48996,23.56,54440,58176,27.97,64640,"Flagstaff, AZ",1555,"La Paz County, AZ",792
+Arkansas,AR,South,3049391,818,873,1061,1414,1639,31428,15.11,34920,38196,18.36,42440,"Memphis, TN-MS-AR",1191,"Mississippi County, AR",695
+California,CA,West,39287377,1986,2151,2632,3457,3986,77436,37.23,86040,94752,45.55,105280,"Santa Cruz-Watsonville, CA",3390,"Modoc County, CA",856
+Colorado,CO,West,5862189,1497,1606,1916,2538,2884,57816,27.80,64240,68976,33.16,76640,"Pitkin County, CO",2169,"Baca County, CO",775
+Connecticut,CT,Northeast,3624508,1444,1670,2033,2480,2901,60120,28.90,66800,73188,35.19,81320,"Bridgeport-Stamford-Danbury, CT",2071,"Northeastern Connecticut Planning Region, CT",1262
+Delaware,DE,South,1021191,1335,1407,1727,2128,2416,50652,24.35,56280,62172,29.89,69080,"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",1558,"Sussex County, DE",1147
+District of Columbia,DC,South,681294,2111,2204,2438,3107,3658,79344,38.15,88160,87768,42.20,97520,"Washington-Arlington-Alexandria, DC-VA-MD",2204,"Washington-Arlington-Alexandria, DC-VA-MD",2204
+Florida,FL,South,22416077,1566,1665,1962,2532,2947,59940,28.82,66600,70632,33.96,78480,"Miami-Miami Beach-Kendall, FL",2121,"Jackson County, FL",733
+Georgia,GA,South,10940407,1305,1374,1528,1865,2203,49464,23.78,54960,55008,26.45,61120,"Atlanta-Sandy Springs-Roswell, GA",1619,"Colquitt County, GA",766
+Hawaii,HI,West,1445235,1793,1895,2467,3325,3980,68220,32.80,75800,88812,42.70,98680,"Kahului-Wailuku-Lahaina, HI",2030,"Kauai County, HI",1609
+Idaho,ID,West,1934262,1049,1132,1367,1888,2279,40752,19.59,45280,49212,23.66,54680,"Boise City, ID",1295,"Lewis County, ID",775
+Illinois,IL,Midwest,12694798,1401,1489,1724,2220,2524,53604,25.77,59560,62064,29.84,68960,"Kendall County, IL",1790,"Knox County, IL",711
+Indiana,IN,Midwest,6851073,1005,1082,1302,1642,1904,38952,18.73,43280,46872,22.53,52080,"Indianapolis-Carmel, IN",1336,"Wayne County, IN",775
+Iowa,IA,Midwest,3210507,846,902,1113,1475,1649,32472,15.61,36080,40068,19.26,44520,"Omaha-Council Bluffs, NE-IA",1219,"Clinton County, IA",709
+Kansas,KS,Midwest,2947197,934,1004,1212,1593,1879,36144,17.38,40160,43632,20.98,48480,"Kansas City, MO-KS",1366,"Cowley County, KS",735
+Kentucky,KY,South,4534824,854,946,1155,1500,1708,34056,16.37,37840,41580,19.99,46200,"Lexington-Fayette, KY",1205,"Whitley County, KY",695
+Louisiana,LA,South,4611961,895,973,1161,1485,1723,35028,16.84,38920,41796,20.09,46440,"New Orleans-Metairie, LA",1229,"St. Landry Parish, LA",682
+Maine,ME,Northeast,1387817,1260,1362,1714,2215,2485,49032,23.57,54480,61704,29.67,68560,"Portland, ME",1864,"Aroostook County, ME",898
+Maryland,MD,South,6206011,1704,1801,2103,2664,3052,64836,31.17,72040,75708,36.40,84120,"Washington-Arlington-Alexandria, DC-VA-MD",2204,"Garrett County, MD",877
+Massachusetts,MA,Northeast,7044056,1994,2087,2566,3111,3453,75132,36.12,83480,92376,44.41,102640,"Nantucket County, MA",2739,"Western Worcester County, MA",1288
+Michigan,MI,Midwest,10077761,1003,1101,1361,1697,1873,39636,19.06,44040,48996,23.56,54440,"Ann Arbor, MI",1503,"Sanilac County, MI",775
+Minnesota,MN,Midwest,5739445,1102,1231,1507,1980,2243,44316,21.31,49240,54252,26.08,60280,"Minneapolis-St. Paul-Bloomington, MN-WI",1427,"Cass County, MN",775
+Mississippi,MS,South,2946779,883,928,1087,1371,1518,33408,16.06,37120,39132,18.81,43480,"Memphis, TN-MS-AR",1191,"Lincoln County, MS",692
+Missouri,MO,Midwest,6191814,979,1035,1250,1631,1895,37260,17.91,41400,45000,21.63,50000,"Kansas City, MO-KS",1366,"Jefferson City, MO",735
+Montana,MT,West,1116875,1114,1223,1529,2086,2430,44028,21.17,48920,55044,26.46,61160,"Bozeman, MT",1612,"Powder River County, MT",807
+Nebraska,NE,Midwest,1978707,977,1036,1260,1659,1883,37296,17.93,41440,45360,21.81,50400,"Omaha-Council Bluffs, NE-IA",1219,"Red Willow County, NE",775
+Nevada,NV,West,3184612,1272,1397,1672,2284,2635,50292,24.18,55880,60192,28.94,66880,"Reno, NV",1460,"Pershing County, NV",855
+New Hampshire,NH,Northeast,1394868,1425,1556,2010,2534,2762,56016,26.93,62240,72360,34.79,80400,"Boston-Cambridge-Quincy, MA-NH",2518,"Coos County, NH",946
+New Jersey,NJ,Northeast,9343809,1725,1891,2268,2793,3206,68076,32.73,75640,81648,39.25,90720,"Jersey City, NJ",2514,"Vineland, NJ",1420
+New Mexico,NM,West,2120246,935,1051,1282,1716,1982,37836,18.19,42040,46152,22.19,51280,"Los Alamos County, NM",1433,"Guadalupe County, NM",775
+New York,NY,Northeast,19852366,1968,2120,2402,3028,3310,76320,36.69,84800,86472,41.57,96080,"New York, NY",2729,"Allegany County, NY",775
+North Carolina,NC,South,10730404,1215,1282,1441,1823,2256,46152,22.19,51280,51876,24.94,57640,"Asheville, NC",1714,"Rockingham County, NC",774
+North Dakota,ND,Midwest,784841,847,911,1102,1502,1789,32796,15.77,36440,39672,19.07,44080,"Divide County, ND",1461,"Richland County, ND",775
+Ohio,OH,Midwest,11810293,948,1027,1273,1603,1779,36972,17.77,41080,45828,22.03,50920,"Columbus, OH",1346,"Holmes County, OH",767
+Oklahoma,OK,South,4028634,857,914,1127,1499,1708,32904,15.82,36560,40572,19.51,45080,"Oklahoma City, OK",1040,"Le Flore County, OK",700
+Oregon,OR,West,4254293,1311,1397,1691,2315,2749,50292,24.18,55880,60876,29.27,67640,"Portland-Vancouver-Hillsboro, OR-WA",1633,"Morrow County, OR",775
+Pennsylvania,PA,Northeast,13018639,1149,1257,1528,1909,2082,45252,21.76,50280,55008,26.45,61120,"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",1558,"Venango County, PA",775
+Rhode Island,RI,Northeast,1101801,1448,1528,1911,2358,2693,55008,26.45,61120,68796,33.08,76440,"Newport-Middleton-Portsmouth, RI",1916,"Westerly-Hopkinton-New Shoreham, RI",1400
+South Carolina,SC,South,5296225,1168,1243,1391,1715,2003,44748,21.51,49720,50076,24.07,55640,"Beaufort County, SC",1844,"Chesterfield County, SC",677
+South Dakota,SD,Midwest,907428,862,958,1187,1579,1926,34488,16.58,38320,42732,20.54,47480,"Rapid City, SD",1093,"Brown County, SD",775
+Tennessee,TN,South,7066383,1141,1196,1381,1771,2054,43056,20.70,47840,49716,23.90,55240,"Nashville-Davidson--Murfreesboro--Franklin, TN",1650,"Gibson County, TN",761
+Texas,TX,South,30188424,1192,1247,1488,1939,2341,44892,21.58,49880,53568,25.75,59520,"Dallas, TX",1536,"Starr County, TX",775
+Utah,UT,West,3392331,1153,1231,1493,2004,2368,44316,21.31,49240,53748,25.84,59720,"Summit County, UT",1899,"San Juan County, UT",797
+Vermont,VT,Northeast,647106,1317,1431,1773,2247,2474,51516,24.77,57240,63828,30.69,70920,"Burlington-South Burlington, VT",1719,"Essex County, VT",1072
+Virginia,VA,South,8705170,1536,1596,1792,2326,2752,57456,27.62,63840,64512,31.02,71680,"Washington-Arlington-Alexandria, DC-VA-MD",2204,"Lee County, VA",721
+Washington,WA,West,7816116,1600,1701,2044,2728,3214,61236,29.44,68040,73584,35.38,81760,"Seattle-Bellevue, WA",2180,"Ferry County, WA",809
+West Virginia,WV,South,1778373,781,840,1039,1346,1522,30240,14.54,33600,37404,17.98,41560,"Winchester, VA-WV",1180,"Boone County, WV",722
+Wisconsin,WI,Midwest,5914872,941,1020,1251,1602,1759,36720,17.65,40800,45036,21.65,50040,"Minneapolis-St. Paul-Bloomington, MN-WI",1427,"Manitowoc County, WI",775
+Wyoming,WY,West,582397,810,865,1094,1478,1813,31140,14.97,34600,39384,18.93,43760,"Teton County, WY",1287,"Uinta County, WY",764
