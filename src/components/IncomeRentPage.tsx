@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArticleJsonLd } from "@/components/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { DisclaimerBox } from "@/components/DisclaimerBox";
 import { FAQJsonLd } from "@/components/FAQJsonLd";
@@ -10,6 +11,7 @@ import {
   annualGrossIncome,
   DEFAULT_HOURS_PER_WEEK,
   DEFAULT_PAID_WEEKS,
+  estimateUsTakeHomeMonthly,
   formatHourly,
   formatUSD,
   getRule,
@@ -20,12 +22,14 @@ import type { FAQItem } from "@/lib/site";
 import { estimateDisclaimer } from "@/lib/site";
 
 const relatedLinks = [
+  { href: "/rent-affordability-calculator/", label: "Full rent affordability calculator" },
   { href: "/rent-to-income-ratio-explained/", label: "The 3x rent rule explained" },
   { href: "/what-is-30-times-rent/", label: "What is 30 times rent?" },
-  { href: "/what-is-36-times-rent/", label: "What is 36 times rent?" },
+  { href: "/can-roommates-combine-income-for-rent/", label: "Can roommates combine income?" },
+  { href: "/rent-split-calculator/", label: "Roommate rent split calculator" },
+  { href: "/move-in-cost-calculator/", label: "Move-in cost calculator" },
   { href: "/do-i-need-a-cosigner-for-an-apartment/", label: "Do I need a co-signer?" },
   { href: "/how-much-should-i-save-before-moving-out/", label: "How much to save before moving" },
-  { href: "/security-deposit-basics/", label: "Security deposit basics" },
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -148,6 +152,7 @@ function buildFaqs(page: IncomeRentPage, annual: number, monthly: number): FAQIt
 export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
   const annual = annualGrossIncome({ payType: page.payType, amount: page.amount });
   const monthly = annual / 12;
+  const takeHomeMonthly = estimateUsTakeHomeMonthly(annual);
   const threeX = getRule("3x").maxRent(monthly);
   const thirty = getRule("30%").maxRent(monthly);
   const twoHalf = getRule("2.5x").maxRent(monthly);
@@ -166,6 +171,7 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
 
   return (
     <>
+      <ArticleJsonLd headline={h1} description={page.description} path={path} />
       <BreadcrumbJsonLd
         items={[
           { name: "Home", href: "/" },
@@ -267,6 +273,40 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
                 If you&apos;re choosing a budget, the lower end is the safer starting point. If
                 you&apos;re checking whether a listing is realistic, look for the landlord&apos;s
                 own income requirement, which is often in the listing or application.
+              </p>
+            </Section>
+
+            <Section id="after-tax" title={`After-tax reality check on ${page.label}`}>
+              <p>
+                Landlords screen using gross income ({formatUSD(monthly)}/month), but you pay rent
+                from take-home pay. For a single filer under 2026 federal income tax brackets and
+                7.65% FICA (before state income tax, health insurance, or retirement deductions),{" "}
+                {page.label} works out to roughly{" "}
+                <strong>{formatUSD(takeHomeMonthly)} a month</strong> after federal taxes.
+              </p>
+              <DataTable
+                caption={`Estimated after-tax rent burden on ${page.label}`}
+                headers={["Rent benchmark", "Rent / month", "% of est. take-home", "Left after rent"]}
+                rows={rentRules.map((rule) => {
+                  const rent = rule.maxRent(monthly);
+                  const pct = takeHomeMonthly > 0 ? Math.round((rent / takeHomeMonthly) * 100) : 0;
+                  const remaining = Math.max(0, takeHomeMonthly - rent);
+                  return [
+                    rule.name,
+                    formatUSD(rent),
+                    `${pct}%`,
+                    <strong key={`rem-${rule.id}`}>{formatUSD(remaining)} /mo</strong>,
+                  ];
+                })}
+              />
+              <p>
+                State income taxes (up to ~5%–10% in states that tax wages), utilities, health
+                insurance, groceries, transportation, and debt payments all come out of the
+                remaining amount. See{" "}
+                <Link href="/how-we-calculate/" className="inline-block py-1.5 font-bold text-accent hover:underline">
+                  how our federal tax and rent formulas work
+                </Link>
+                .
               </p>
             </Section>
 
@@ -447,7 +487,7 @@ export function IncomeRentPageView({ page }: { page: IncomeRentPage }) {
           </aside>
         </div>
 
-        <CalculationSources housingCosts />
+        <CalculationSources housingCosts afterTax path={path} />
         <FAQSection items={faqs} />
       </div>
     </>

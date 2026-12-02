@@ -9,6 +9,7 @@ import { RelatedTools } from "@/components/RelatedTools";
 import { RentSplitCalculator } from "@/components/calculators/RentSplitCalculator";
 import { WebApplicationJsonLd } from "@/components/WebApplicationJsonLd";
 import type { FAQItem } from "@/lib/site";
+import { reviewedDateLabel } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
   title: "Rent Split Calculator for Roommates",
@@ -84,7 +85,7 @@ export default function RentSplitPage() {
             </p>
           </div>
         </section>
-        <p className="text-sm text-muted">Worked examples created by RentReadyCheck. Reviewed 7 October 2026.</p>
+        <p className="text-sm text-muted">Worked examples created by RentReadyCheck. Reviewed {reviewedDateLabel("/rent-split-calculator")}.</p>
         <FAQSection items={faqs} />
         <DisclaimerBox />
         <RelatedTools currentPath="/rent-split-calculator" />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
+import { ArticleJsonLd } from "@/components/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { DisclaimerBox } from "@/components/DisclaimerBox";
 import { FAQJsonLd } from "@/components/FAQJsonLd";
@@ -10,15 +11,18 @@ import { MoveInCostCalculator } from "@/components/calculators/MoveInCostCalcula
 import { CalculationSources } from "@/components/CalculationSources";
 import type { SEOLandingPage } from "@/lib/seoLandingPages";
 import { estimateDisclaimer } from "@/lib/site";
+import { reviewedDateLabel } from "@/lib/siteConfig";
 
 export function SEOLandingPageView({ page }: { page: SEOLandingPage }) {
+  const path = `/${page.slug}/`;
   return (
     <>
+      <ArticleJsonLd headline={page.h1} description={page.description} path={path} />
       <BreadcrumbJsonLd
         items={[
           { name: "Home", href: "/" },
           { name: "Guides", href: "/guides/" },
-          { name: page.h1, href: `/${page.slug}/` },
+          { name: page.h1, href: path },
         ]}
       />
       <FAQJsonLd items={page.faqs} />
@@ -166,8 +170,8 @@ export function SEOLandingPageView({ page }: { page: SEOLandingPage }) {
           </aside>
         </section>
 
-        {page.rentAmount !== undefined ? <CalculationSources housingCosts /> : null}
-        {page.moveInExample ? <p className="text-sm text-muted">The worked budget is an illustrative example created by RentReadyCheck. <Link href="/how-we-calculate/" className="text-link">See how move-in totals are calculated</Link>. Reviewed 7 October 2026.</p> : null}
+        {page.rentAmount !== undefined ? <CalculationSources housingCosts afterTax path={path} /> : null}
+        {page.moveInExample ? <p className="text-sm text-muted">The worked budget is an illustrative example created by RentReadyCheck. <Link href="/how-we-calculate/" className="text-link">See how move-in totals are calculated</Link>. Reviewed {reviewedDateLabel(path)}.</p> : null}
         <FAQSection items={page.faqs} />
         <RelatedTools />
       </div>

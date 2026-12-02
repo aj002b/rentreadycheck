@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { annualGrossIncome, formatHourly, formatUSD, getRule, rentRules } from "@/lib/incomeRent";
+import {
+  annualGrossIncome,
+  estimateUsFederalAndFicaAnnual,
+  estimateUsTakeHomeMonthly,
+  formatHourly,
+  formatUSD,
+  getRule,
+  hourlyWageForAnnual,
+  rentRules,
+} from "@/lib/incomeRent";
 import { incomeRentPages } from "@/lib/incomeRentPages";
 import { rentAmountPages } from "@/lib/seoLandingPages";
-import { publicRoutes } from "@/lib/siteConfig";
+import { publicRoutes, reviewedDateLabel, routeLastModifiedIso } from "@/lib/siteConfig";
 
 describe("annualGrossIncome", () => {
   it("returns a yearly salary unchanged", () => {
@@ -123,5 +132,31 @@ describe("rent amount pages", () => {
         expect(paths).toContain(link.href);
       }
     }
+  });
+});
+
+describe("after-tax & hourly helpers", () => {
+  it("estimates 2026 single-filer federal tax and FICA for $50,000", () => {
+    // Taxable: 50,000 - 16,100 = 33,900
+    // Federal: 12,400 * 0.10 + (33,900 - 12,400) * 0.12 = 1,240 + 2,580 = 3,820
+    // FICA: 50,000 * 0.0765 = 3,825 => Total tax: 7,645
+    expect(estimateUsFederalAndFicaAnnual(50000)).toBeCloseTo(7645, 2);
+    expect(Math.round(estimateUsTakeHomeMonthly(50000))).toBe(3530);
+  });
+
+  it("handles zero and negative gross incomes safely", () => {
+    expect(estimateUsFederalAndFicaAnnual(0)).toBe(0);
+    expect(estimateUsTakeHomeMonthly(-100)).toBe(0);
+    expect(hourlyWageForAnnual(0)).toBe(0);
+  });
+
+  it("converts annual gross income to full-time hourly wage", () => {
+    expect(hourlyWageForAnnual(41600)).toBeCloseTo(20, 6);
+    expect(formatHourly(hourlyWageForAnnual(43200))).toBe("$20.77");
+  });
+
+  it("keeps route review dates synced to publicRoutes", () => {
+    expect(routeLastModifiedIso("/how-we-calculate/")).toBe("2026-12-02");
+    expect(reviewedDateLabel("/how-we-calculate/")).toBe("December 2, 2026");
   });
 });

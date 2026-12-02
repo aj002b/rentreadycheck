@@ -1,3 +1,8 @@
+import {
+  estimateUsTakeHomeMonthly,
+  formatHourly,
+  hourlyWageForAnnual,
+} from "@/lib/incomeRent";
 import { getIncomeRentPage, nearestIncomeRentSlug } from "@/lib/incomeRentPages";
 import type { FAQItem } from "@/lib/site";
 
@@ -55,17 +60,26 @@ function createRentAmountPage(amount: number): SEOLandingPage {
     .map((payType) => getIncomeRentPage(nearestIncomeRentSlug(payType, amount * 36)))
     .filter((page) => page !== undefined);
   const rent = formatDollars(amount);
-  const annualAt25x = formatDollars(amount * 2.5 * 12);
-  const annualAt3x = formatDollars(amount * 3 * 12);
-  const annualAt35x = formatDollars(amount * 3.5 * 12);
+  const annual25xNum = amount * 2.5 * 12;
+  const annual3xNum = amount * 3 * 12;
+  const annual35xNum = amount * 3.5 * 12;
+  const annualAt25x = formatDollars(annual25xNum);
+  const annualAt3x = formatDollars(annual3xNum);
+  const annualAt35x = formatDollars(annual35xNum);
   const monthlyAt3x = formatDollars(amount * 3);
+  const hourlyAt25x = formatHourly(hourlyWageForAnnual(annual25xNum));
+  const hourlyAt3x = formatHourly(hourlyWageForAnnual(annual3xNum));
+  const hourlyAt35x = formatHourly(hourlyWageForAnnual(annual35xNum));
+  const takeHomeAt3x = estimateUsTakeHomeMonthly(annual3xNum);
+  const leftAfterRentAt3x = Math.max(0, takeHomeAt3x - amount);
+  const takeHomeShareAt3x = takeHomeAt3x > 0 ? Math.round((amount / takeHomeAt3x) * 100) : 0;
 
   return {
     slug: `how-much-income-to-rent-${amount}`,
-    title: `How Much Income Do You Need for ${rent} Rent? | RentReadyCheck`,
-    description: `For ${rent} rent, a 3x check asks for ${monthlyAt3x}/month (${annualAt3x}/year) before tax. Use the free calculator to compare 2.5x and 3x income checks.`,
+    title: `Income Needed for ${rent} Rent (Hourly, Salary & After-Tax) | RentReadyCheck`,
+    description: `For ${rent} rent, a 3x check asks for ${monthlyAt3x}/mo (${annualAt3x}/yr or ~${hourlyAt3x}/hr full time). Compare 2.5x–3.5x hourly pay, estimated after-tax leftover & calculator.`,
     h1: `How much income do you need for ${rent} monthly rent?`,
-    intro: `For ${rent} monthly rent, a landlord using a 3x income check would look for ${monthlyAt3x} gross monthly income, or ${annualAt3x} a year before tax. At 2.5x, the annual figure is ${annualAt25x}. Compare the examples below and enter your income in the calculator; the property manager sets the actual requirements.`,
+    intro: `For ${rent} monthly rent, a landlord using a 3x income check would look for ${monthlyAt3x} gross monthly income, or ${annualAt3x} a year (about ${hourlyAt3x}/hour full time) before tax. At 2.5x, the annual figure is ${annualAt25x} (~${hourlyAt25x}/hour). Compare hourly pay, estimated take-home budget, and roommate examples below, or run your own numbers in the calculator.`,
     rentAmount: amount,
     primaryLink: {
       href: "#calculator",
@@ -74,38 +88,42 @@ function createRentAmountPage(amount: number): SEOLandingPage {
     highlights: [
       {
         label: "2.5x rent example",
-        value: `${formatDollars(amount * 2.5)}/month · ${annualAt25x}/year`,
+        value: `${formatDollars(amount * 2.5)}/mo · ${annualAt25x}/yr · ~${hourlyAt25x}/hr`,
       },
       {
         label: "3x rent example",
-        value: `${monthlyAt3x}/month · ${annualAt3x}/year`,
+        value: `${monthlyAt3x}/mo · ${annualAt3x}/yr · ~${hourlyAt3x}/hr`,
       },
       {
         label: "3.5x rent example",
-        value: `${formatDollars(amount * 3.5)}/month · ${annualAt35x}/year`,
+        value: `${formatDollars(amount * 3.5)}/mo · ${annualAt35x}/yr · ~${hourlyAt35x}/hr`,
       },
     ],
     comparisonRows: [
       {
         label: "2.5x monthly rent",
-        value: `${formatDollars(amount * 2.5)} monthly / ${annualAt25x} yearly`,
-        note: "A possible apartment affordability example.",
+        value: `${formatDollars(amount * 2.5)}/mo · ${annualAt25x}/yr (~${hourlyAt25x}/hr)`,
+        note: "More lenient screening check (40 hrs/wk × 52 wks).",
       },
       {
         label: "3x monthly rent",
-        value: `${monthlyAt3x} monthly / ${annualAt3x} yearly`,
-        note: "A common US apartment affordability example.",
+        value: `${monthlyAt3x}/mo · ${annualAt3x}/yr (~${hourlyAt3x}/hr)`,
+        note: "Common US apartment screening benchmark.",
       },
       {
         label: "3.5x monthly rent",
-        value: `${formatDollars(amount * 3.5)} monthly / ${annualAt35x} yearly`,
-        note: "A stricter planning example.",
+        value: `${formatDollars(amount * 3.5)}/mo · ${annualAt35x}/yr (~${hourlyAt35x}/hr)`,
+        note: "Stricter screening benchmark or higher-cost market.",
       },
     ],
     sections: [
       {
         heading: `Quick answer for ${rent} monthly rent`,
-        body: `As a rough guide, ${rent} monthly rent points to ${annualAt25x} annual income at 2.5x rent, ${annualAt3x} at 3x rent, and ${annualAt35x} at 3.5x rent.`,
+        body: `As a rough guide, ${rent} monthly rent points to ${annualAt25x}/year (~${hourlyAt25x}/hour full time) at 2.5x rent, ${annualAt3x}/year (~${hourlyAt3x}/hour) at 3x rent, and ${annualAt35x}/year (~${hourlyAt35x}/hour) at 3.5x rent. Hourly figures assume 40 hours a week for 52 paid weeks before tax.`,
+      },
+      {
+        heading: `Estimated after-tax budget on ${annualAt3x} a year`,
+        body: `Landlords check gross income (${monthlyAt3x}/month at 3x), but rent comes out of take-home pay. Under 2026 single-filer federal income tax brackets and 7.65% FICA (before state tax, health insurance, or 401(k)), ${annualAt3x} a year leaves roughly ${formatDollars(takeHomeAt3x)}/month in take-home pay. Paying ${rent} rent takes about ${takeHomeShareAt3x}% of that estimated take-home pay, leaving roughly ${formatDollars(leftAfterRentAt3x)}/month for state taxes, utilities, groceries, transit, and debt.`,
       },
       {
         heading: "What if you meet the income check but your budget is tight?",
@@ -127,7 +145,10 @@ function createRentAmountPage(amount: number): SEOLandingPage {
       },
     ],
     relatedLinks: [
+      { href: "/rent-affordability-calculator", label: "Rent affordability calculator" },
       { href: "/rent-to-income-ratio-explained", label: "3x rent rule" },
+      { href: "/can-roommates-combine-income-for-rent", label: "Can roommates combine income?" },
+      { href: "/rent-split-calculator", label: "Rent split calculator" },
       { href: "/do-i-need-a-cosigner-for-an-apartment", label: "Do I need a co-signer?" },
       { href: "/move-in-cost-calculator", label: "Move-in cost calculator" },
       ...incomePages.map((page) => ({ href: `/${page.slug}`, label: `Rent on ${page.label}` })),
@@ -138,13 +159,16 @@ function createRentAmountPage(amount: number): SEOLandingPage {
     ],
     faqs: [
       {
-        question: `Is ${rent} rent affordable?`,
-        answer:
-          "It depends on income, debts, savings, credit history, move-in costs, and the property manager's screening policy. These examples are planning signals only.",
+        question: `How much hourly pay do you need for ${rent} rent?`,
+        answer: `Working 40 hours a week for 52 paid weeks, ${rent} rent works out to roughly ${hourlyAt3x} an hour before tax under a 3x income check (${annualAt3x}/year), or about ${hourlyAt25x} an hour under a 2.5x check (${annualAt25x}/year).`,
       },
       {
         question: `How much annual income is 3x ${rent} rent?`,
         answer: `A 3x monthly rent example is ${annualAt3x} annual income because ${rent} multiplied by 3 and then by 12 equals ${annualAt3x}.`,
+      },
+      {
+        question: `Is ${rent} rent affordable on ${annualAt3x} after taxes?`,
+        answer: `On ${annualAt3x} a year, estimated monthly take-home pay after 2026 single-filer federal tax and FICA (before state tax and benefits) is about ${formatDollars(takeHomeAt3x)}. Paying ${rent} rent leaves roughly ${formatDollars(leftAfterRentAt3x)} a month for state taxes, utilities, food, transit, savings, and debt.`,
       },
       {
         question: "Can roommates combine income?",

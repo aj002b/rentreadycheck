@@ -5,6 +5,7 @@ import { CookieNotice } from "@/components/CookieNotice";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { AdPlaceholder } from "@/components/AdPlaceholder";
+import { SiteJsonLd } from "@/components/SiteJsonLd";
 import { siteConfig } from "@/lib/siteConfig";
 import "./globals.css";
 
@@ -54,6 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <SiteJsonLd />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

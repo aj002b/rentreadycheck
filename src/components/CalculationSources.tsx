@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { reviewedDateLabel } from "@/lib/siteConfig";
 
-export function CalculationSources({ housingCosts = false }: { housingCosts?: boolean }) {
+export function CalculationSources({
+  housingCosts = false,
+  afterTax = false,
+  path,
+}: {
+  housingCosts?: boolean;
+  afterTax?: boolean;
+  path?: string;
+}) {
   return (
     <aside className="rounded-xl border border-rule bg-paper p-5 text-sm leading-6 text-muted">
       <h2 className="font-bold text-ink">Sources and calculation method</h2>
@@ -8,9 +17,10 @@ export function CalculationSources({ housingCosts = false }: { housingCosts?: bo
         Income multiples are examples of screening policies, not approval rules. See{" "}
         <a className="text-link" href="https://www.apartments.com/rental-manager/resources/screening/landlords-guide-tenant-screening">Apartments.com&apos;s tenant screening guide</a>.
         {housingCosts ? <> The 30% housing-cost comparison includes utilities, following <a className="text-link" href="https://www.huduser.gov/portal/datasets/cp/CHAS/bg_chas.html">HUD&apos;s cost-burden definition</a>.</> : null}
+        {afterTax ? <> Illustrative after-tax estimates use 2026 <a className="text-link" href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026">IRS single-filer federal tax brackets</a> and 7.65% employee FICA, excluding state/local taxes and payroll deductions.</> : null}
       </p>
       <p className="mt-2">
-        <Link href="/how-we-calculate/" className="text-link">Read our formulas and score methodology</Link>. Content reviewed 7 October 2026.
+        <Link href="/how-we-calculate/" className="text-link">Read our formulas and score methodology</Link>. Content reviewed {reviewedDateLabel(path)}.
       </p>
     </aside>
   );

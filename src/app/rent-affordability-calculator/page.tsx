@@ -99,7 +99,7 @@ export default function RentReferencingPage() {
           </div>
         </section>
 
-        <CalculationSources />
+        <CalculationSources path="/rent-affordability-calculator" />
         <FAQSection items={faqs} />
         <DisclaimerBox />
         <RelatedTools currentPath="/rent-affordability-calculator" />

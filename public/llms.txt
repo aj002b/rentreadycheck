@@ -1,0 +1,47 @@
+# RentReadyCheck
+
+> Free, US-focused apartment affordability, co-signer, roommate, rent-split, and move-in cost calculators with transparent formulas and estimated after-tax budget comparisons. Fully client-side; no login or paywall.
+
+## Core US Renting Formulas Used on This Site
+
+- **3x Monthly Rent (36x Annual Rent):** Common US landlord income screening benchmark. Required gross monthly income = `monthly_rent * 3`; required gross annual income = `monthly_rent * 36`.
+- **2.5x Monthly Rent (30x Annual Rent):** More lenient landlord screening example. Required gross monthly income = `monthly_rent * 2.5`; required gross annual income = `monthly_rent * 30`.
+- **30% Housing-Cost Guideline (HUD Cost-Burden Definition):** Budgeting benchmark where total housing costs (rent plus utilities) should stay at or below 30% of gross monthly income (`gross_monthly_income * 0.30`).
+- **Hourly-to-Annual Gross Pay:** `hourly_rate * hours_per_week * paid_weeks_per_year` (default full-time baseline: 40 hours/week × 52 weeks = 2,080 hours/year).
+- **Estimated US After-Tax (Take-Home) Pay:** Illustrative single-filer federal income tax (2026 IRS standard deduction of $16,100 and 2026 federal marginal brackets) plus 7.65% employee FICA (6.2% Social Security + 1.45% Medicare). Excludes state/local income taxes, health insurance, and retirement contributions.
+
+## Interactive Calculators
+
+- [Rent Affordability Calculator (2.5x & 3x Rule)](https://rentreadycheck.com/rent-affordability-calculator/): Compare monthly rent with gross income and co-signer options.
+- [Rent Readiness Score](https://rentreadycheck.com/rent-readiness-score/): Full 100-point planning assessment across income, savings, debt, co-signer, and timeline.
+- [Co-signer Income Calculator](https://rentreadycheck.com/cosigner-income-calculator/): Estimate required co-signer / guarantor income for an apartment.
+- [Roommate Affordability Calculator](https://rentreadycheck.com/roommate-affordability-calculator/): Combine household incomes for roommates applying together.
+- [Rent Split Calculator](https://rentreadycheck.com/rent-split-calculator/): Split monthly apartment rent equally, proportionally by income, or by bedroom size score.
+- [Move-In Cost Calculator](https://rentreadycheck.com/move-in-cost-calculator/): Itemize security deposit, first/last month's rent, application fees, moving, setup, and emergency buffer.
+
+## Methodology & Trust
+
+- [How We Calculate (Formulas, Tax Model & Score Weights)](https://rentreadycheck.com/how-we-calculate/)
+- [About RentReadyCheck](https://rentreadycheck.com/about/)
+- [Open-Source Code & Unit Tests](https://github.com/aj002b/rentreadycheck)
+
+## Renter Guides
+
+- [All US Renter Guides](https://rentreadycheck.com/guides/)
+- [2.5x vs 3x Rent Rule](https://rentreadycheck.com/2-5x-vs-3x-rent/)
+- [Rent-to-Income Ratio Explained](https://rentreadycheck.com/rent-to-income-ratio-explained/)
+- [What Is 30 Times Rent?](https://rentreadycheck.com/what-is-30-times-rent/)
+- [What Is 36 Times Rent?](https://rentreadycheck.com/what-is-36-times-rent/)
+- [Do I Need a Co-signer for an Apartment?](https://rentreadycheck.com/do-i-need-a-cosigner-for-an-apartment/)
+- [How Much Does a Co-signer Need to Earn?](https://rentreadycheck.com/how-much-does-a-cosigner-need-to-earn/)
+- [Can Roommates Combine Income for Rent?](https://rentreadycheck.com/can-roommates-combine-income-for-rent/)
+- [How Much Should I Save Before Moving Out?](https://rentreadycheck.com/how-much-should-i-save-before-moving-out/)
+- [Can I Rent With Bad Credit?](https://rentreadycheck.com/can-i-rent-with-bad-credit/)
+- [Rental Application Fees Explained](https://rentreadycheck.com/rental-application-fees-explained/)
+- [Security Deposit Basics](https://rentreadycheck.com/security-deposit-basics/)
+
+## Income & Rent Reference Pages
+
+- **By Hourly Wage ($15/hr – $30/hr):** `/how-much-rent-can-i-afford-making-{15,17,18,20,22,25,30}-an-hour/`
+- **By Annual Salary ($30k – $100k):** `/how-much-rent-can-i-afford-on-{30000,35000,40000,45000,50000,60000,70000,75000,80000,100000}-a-year/`
+- **By Monthly Rent ($800 – $3,000):** `/how-much-income-to-rent-{800,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2500,3000}/`
